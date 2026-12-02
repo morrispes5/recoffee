@@ -48,12 +48,49 @@ LEBAR_TEKS_PT = 396  # A4 dengan margin kiri 4 cm dan kanan 3 cm
 LEBAR_MAKS_CM = 14
 
 
+# Istilah asing dicetak miring otomatis (kaidah penulisan ilmiah). Yang terpanjang dicocokkan lebih dulu.
+ISTILAH_ASING = sorted([
+    "project charter", "project manager", "project management", "system analyst", "UI/UX designer", "programmer",
+    "tester", "Work Breakdown Structure", "work package", "user flow", "use case", "activity diagram",
+    "sequence diagram", "network diagram", "Gantt chart", "milestone", "deliverable", "stakeholder", "scope creep",
+    "triple constraint", "expert judgment", "bottom-up", "three-point", "critical path", "slack", "float",
+    "resource leveling", "contingency reserve", "risk register", "black box testing", "black box", "unit test",
+    "unit testing", "User Acceptance Test", "equivalence partitioning", "boundary value analysis", "deploy",
+    "deployment", "hosting", "database", "frontend", "backend", "polling", "open bill", "split bill", "takeaway",
+    "delivery", "dine-in", "keep-alive", "login", "logout", "browser", "Row Level Security", "surrogate key",
+    "partial unique index", "unique index", "single page application", "AI coding assistant", "coding", "mockup",
+    "design system", "swimlane", "include", "extend", "lifeline", "kick-off", "Responsible", "Accountable",
+    "Consulted", "Informed", "Strength", "Weakness", "Opportunity", "Threat", "scan", "Expert judgment",
+    "Analogous", "Parametric", "Bottom-up", "Three-point", "Precedence Diagramming Method", "resource",
+    "dashboard", "cache", "repository", "workflow", "redirect URL", "rewrite", "build", "lint", "bundle",
+    "avoid", "transfer", "mitigate", "accept", "Test user",
+], key=len, reverse=True)
+_POLA_ASING = re.compile(r"(?<![\w/.-])(" + "|".join(re.escape(x) for x in ISTILAH_ASING) + r")(?![\w/-])", re.IGNORECASE)
+
+
+def miringkan(t: str) -> str:
+    """Miringkan istilah asing di bagian teks saja (tidak di dalam tag, kode, atau URL)."""
+    bagian = re.split(r"(<[^>]+>|https?://\S+)", t)
+    di_kode = False
+    for k, b in enumerate(bagian):
+        if b.startswith("<"):
+            if b.startswith("<span") or b.startswith("<i>"):
+                di_kode = True
+            elif b.startswith("</span") or b.startswith("</i>"):
+                di_kode = False
+            continue
+        if b.startswith("http") or di_kode:
+            continue
+        bagian[k] = _POLA_ASING.sub(r"<i>\1</i>", b)
+    return "".join(bagian)
+
+
 def inline(t: str) -> str:
     t = html.escape(t, quote=False)
     t = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", t)
     t = re.sub(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?!\w)", r"<i>\1</i>", t)
     t = re.sub(r"`(.+?)`", r"<span style=\"font-family:'Courier New',monospace;font-size:10.5pt\">\1</span>", t)
-    return t
+    return miringkan(t)
 
 
 def cari_gambar(nama: str) -> Path:
@@ -114,11 +151,28 @@ class Builder:
         cells = [[c.strip() for c in r.strip().strip("|").split("|")] for r in rows]
         head, body = cells[0], [c for c in cells[2:]]
         n = len(head)
-        bobot = []
+        bobot, minimum = [], []
         for k in range(n):
-            panjang = [len(re.sub(r"[*`]", "", r[k])) for r in [head, *body] if k < len(r)]
-            bobot.append(min(max(max(panjang), 4), 60) ** 0.8)
-        lebar = [round(LEBAR_TEKS_PT * b / sum(bobot)) for b in bobot]
+            isi = [re.sub(r"[*`]", "", r[k]) for r in [head, *body] if k < len(r)]
+            bobot.append(min(max(max(len(x) for x in isi), 4), 60) ** 0.8)
+            kata = max((len(w) for x in isi for w in x.split()), default=4)
+            minimum.append(kata * 6.3 + 12)  # kata terpanjang tidak boleh terpotong
+        lebar = [LEBAR_TEKS_PT * b / sum(bobot) for b in bobot]
+        for _ in range(5):  # naikkan kolom yang terlalu sempit, ambil dari kolom lain secara proporsional
+            kurang = [k for k in range(n) if lebar[k] < minimum[k]]
+            if not kurang:
+                break
+            for k in kurang:
+                lebar[k] = minimum[k]
+            sisa = [k for k in range(n) if k not in kurang]
+            tetap = sum(lebar[k] for k in kurang)
+            if not sisa or tetap >= LEBAR_TEKS_PT:
+                lebar = [LEBAR_TEKS_PT * m / sum(minimum) for m in minimum]
+                break
+            total_sisa = sum(lebar[k] for k in sisa)
+            for k in sisa:
+                lebar[k] = lebar[k] * (LEBAR_TEKS_PT - tetap) / total_sisa
+        lebar = [round(w) for w in lebar]
         cols = "".join(f'<col width="{round(w * 4 / 3)}">' for w in lebar)
         out.append(f'<table width="{round(LEBAR_TEKS_PT * 4 / 3)}" style="border-collapse:collapse;width:{LEBAR_TEKS_PT}pt;margin:0 0 10pt 0"><colgroup>{cols}</colgroup>')
         out.append("<tr>" + "".join(f'<td style="{TH}width:{lebar[k]}pt">{inline(c)}</td>' for k, c in enumerate(head)) + "</tr>")
@@ -136,6 +190,19 @@ class Builder:
             uri, w, h = data_uri(cari_gambar(nama), lebar)
             img = f'<p style="text-align:center;margin:6pt 0 0 0"><img src="{uri}" width="{w}" height="{h}"></p>'
         return img + f'<p style="{CAP}"><b>Gambar {no}</b> {inline(caption)}</p>'
+
+    def gambar_pasang(self, g: tuple) -> str:
+        """Dua gambar berdampingan (misalnya tangkapan layar HP) dalam tabel tanpa garis."""
+        sel = []
+        for cap, nama, lebar in (g[0:3], g[3:6]):
+            no = self.label("g")
+            self.daftar_gambar.append(f"Gambar {no} {cap}")
+            uri, w, h = data_uri(cari_gambar(nama), float(lebar))
+            sel.append(f'<td style="border:none;vertical-align:top;width:{LEBAR_TEKS_PT // 2}pt;padding:0 4pt">'
+                       f'<p style="text-align:center;margin:6pt 0 0 0"><img src="{uri}" width="{w}" height="{h}"></p>'
+                       f'<p style="{CAP}"><b>Gambar {no}</b> {inline(cap)}</p></td>')
+        return (f'<table width="{round(LEBAR_TEKS_PT * 4 / 3)}" style="border-collapse:collapse;border:none;'
+                f'width:{LEBAR_TEKS_PT}pt;margin:0 0 6pt 0"><tr>{"".join(sel)}</tr></table>')
 
     def render(self, teks: str) -> str:
         lines = teks.replace("\r\n", "\n").split("\n")
@@ -212,6 +279,12 @@ class Builder:
                     i += 1
                 out.append(self.tabel(rows, caption_tabel))
                 caption_tabel = None
+                continue
+            pasang = re.match(r"!\[(.+?)\]\((.+?)\)\{([\d.]+)\} \| !\[(.+?)\]\((.+?)\)\{([\d.]+)\}$", s)
+            if pasang:
+                flush()
+                out.append(self.gambar_pasang(pasang.groups()))
+                i += 1
                 continue
             m = re.match(r"!\[(.+?)\]\((.+?)\)(\{([\d.]+)\})?$", s)
             if m:

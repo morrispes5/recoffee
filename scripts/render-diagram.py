@@ -28,7 +28,7 @@ HTML_MMD = """<!doctype html><html><head><meta charset="utf-8">
 <script>mermaid.initialize({{startOnLoad:true, theme:'base', securityLevel:'loose',
  themeVariables:{{fontFamily:'Arial', fontSize:'16px', primaryColor:'#F4F4F2', primaryBorderColor:'#2B201B',
  primaryTextColor:'#2B201B', lineColor:'#2B201B', secondaryColor:'#E8F0EC', tertiaryColor:'#FFFFFF'}},
- flowchart:{{htmlLabels:true, curve:'basis', useMaxWidth:false}}, gantt:{{barHeight:24, barGap:6, fontSize:14, sectionFontSize:15, leftPadding:260, useMaxWidth:true, topPadding:40}},
+ flowchart:{{htmlLabels:true, curve:'basis', useMaxWidth:false}}, gantt:{{barHeight:30, barGap:8, fontSize:17, sectionFontSize:17, leftPadding:250, useMaxWidth:true, topPadding:40}},
  sequence:{{mirrorActors:false, useMaxWidth:false}}}});</script></body></html>"""
 
 HTML_SVG = """<!doctype html><html><head><meta charset="utf-8">

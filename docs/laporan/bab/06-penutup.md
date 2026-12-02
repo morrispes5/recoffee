@@ -8,14 +8,14 @@ Berdasarkan perencanaan, perancangan, implementasi, dan pengujian yang telah dil
 2. Seluruh pesanan dalam satu kunjungan tercatat dalam satu sesi meja. Total tagihan dihitung oleh database dari harga di tabel menu, sehingga tidak dapat dimanipulasi dari browser. Aturan satu sesi terbuka per meja dijaga oleh partial unique index, dan riwayat transaksi tidak pernah dihapus.
 3. Kasir memantau status 28 meja dalam satu layar yang diperbarui setiap 5 detik, memproses antrean pesanan, dan mengonfirmasi pembayaran. Manajer kafe mengelola menu dan melihat ringkasan penjualan hari ini. Kedua aktor memakai hak admin yang sama dan diperiksa di database melalui Row Level Security.
 4. Proyek direncanakan dengan WBS empat fase dan enam belas paket kerja. Estimasi PERT menghasilkan durasi harapan 28,83 hari kerja dari batas 30 hari, dengan peluang selesai tepat waktu 79,9 persen. Anggaran proyek sebesar Rp10.095.250 didominasi biaya SDM, sedangkan biaya infrastruktur nol karena memakai paket gratis Vercel dan Supabase.
-5. Pengujian menunjukkan 94 unit test lulus, 48 pemeriksaan database lulus, dan 22 dari 23 kasus black box berprioritas tinggi lulus. Satu kasus (TC-11) lulus sebagian karena gambar QRIS kafe belum dipasang.
+5. Pengujian menunjukkan 94 unit test lulus, 48 pemeriksaan database lulus, dan seluruh 23 kasus black box berprioritas tinggi lulus, termasuk TC-11 (minta bill dengan QRIS) yang diuji ulang di produksi setelah gambar QRIS dipasang.
 
 ## 6.2 Evaluasi Pelaksanaan Proyek
 
 Tabel: Evaluasi kriteria keberhasilan proyek
 | Kriteria | Target | Hasil | Status |
 | --- | --- | --- | --- |
-| Kasus black box prioritas tinggi | 100% lulus | 22 dari 23 lulus, 1 sebagian (TC-11) | Hampir tercapai |
+| Kasus black box prioritas tinggi | 100% lulus | 23 dari 23 lulus | Tercapai |
 | Alur pesan sampai meja kosong di produksi | Berjalan tanpa galat | Berjalan di https://recoffee-ten.vercel.app | Tercapai |
 | Ruang lingkup | Seluruh kebutuhan fungsional | FR-01 sampai FR-25 terimplementasi | Tercapai |
 | Struktur data | Tidak berubah setelah MS-2 | ERD dan LRS tetap sama walau ada 8 permintaan perubahan | Tercapai |
@@ -24,7 +24,7 @@ Tabel: Evaluasi kriteria keberhasilan proyek
 | UAT | Rata-rata skor di atas 4 | Instrumen siap, sesi UAT belum dijalankan | Belum |
 | QR meja | 28 QR siap cetak | 28 QR dibuat, pencetakan menunggu | Sebagian |
 
-Pekerjaan yang masih tersisa sebelum serah terima penuh adalah memasang gambar QRIS kafe untuk menutup bug B-03, menjalankan sesi UAT dengan calon pengguna, dan mencetak QR meja.
+Satu deviasi dari rencana perlu dicatat. Pada jadwal, UAT (paket kerja 4.2) direncanakan pada minggu ke-5, yaitu 16 sampai 17 November 2026. Pada pelaksanaannya sesi UAT belum dijalankan, sehingga milestone MS-4 baru tercapai sebagian. Instrumen UAT (skenario, kuesioner, dan lembar jawaban) sudah disiapkan pada subbab 5.6.7 dan Lampiran 2, dan hasilnya dilampirkan setelah sesi berlangsung. Pekerjaan lain yang tersisa sebelum serah terima penuh adalah mencetak QR meja.
 
 ## 6.3 Pelajaran yang Didapat
 
@@ -81,7 +81,7 @@ W3C. (2018). *Web Content Accessibility Guidelines (WCAG) 2.1*. Diakses dari htt
 <p style="font-family:'Times New Roman',serif;font-size:12pt;font-weight:bold;text-align:center;line-height:1.5;margin:6pt 0 12pt 0">BERITA ACARA SERAH TERIMA PEKERJAAN<br>Nomor: 01/BAST/RECOFFEE/XI/2026</p>
 >>>
 
-Pada hari ini, Sabtu, tanggal 21 November 2026, yang bertanda tangan di bawah ini:
+Pada hari ini, ......................, tanggal ......................, yang bertanda tangan di bawah ini:
 
 Tabel: Para pihak dalam serah terima
 | Pihak | Nama | Jabatan |
@@ -99,8 +99,6 @@ Tabel: Daftar hasil pekerjaan yang diserahkan
 | 3 | 28 QR code meja | Berkas SVG dan halaman siap cetak |
 | 4 | Dokumen proyek | Project charter, WBS, jadwal, anggaran, risiko, analisis, perancangan, dan laporan pengujian |
 | 5 | Laporan akhir proyek | Dokumen ini |
-
-Catatan: gambar QRIS kafe dipasang setelah diserahkan oleh pihak kedua (bug B-03).
 
 Demikian berita acara ini dibuat untuk dipergunakan sebagaimana mestinya.
 

@@ -16,9 +16,9 @@ Log per milestone (PRD aturan 9). Centang DoD hanya bila sudah diverifikasi.
 | Dasbor admin + animasi (pemilik)     | **Selesai (22 Nov 2026)**                                                                                                                                                                                                                                                          |
 | Landing page nomor meja (pemilik)    | **Selesai (22 Nov 2026)**                                                                                                                                                                                                                                                          |
 | Menu kafe, alert, animasi (pemilik)  | **Selesai (22 Nov 2026)**                                                                                                                                                                                                                                                          |
-| M6 Testing                           | **Ditutup dari sisi kode (22 Nov 2026)** atas keputusan pemilik: uji otomatis (94 tes), black box (29 UI, 2 SQL, 1 sebagian), 3 bug diperbaiki (B-01, B-02, B-04; B-03 menunggu `qris.png`). Tindak lanjut tidak memblokir: `qris.png` (TC-11), sesi UAT, TC-10 dan TC-30 lewat UI |
+| M6 Testing                           | **Selesai dari sisi kode**: 94 tes otomatis, black box 30 UI + 2 SQL dari 32, seluruh 23 kasus prioritas tinggi lulus (TC-11 lulus 2 Des 2026 setelah `qris.png` dipasang), 4 bug ditutup (B-01 sampai B-04). Tindak lanjut tidak memblokir: sesi UAT, TC-10 dan TC-30 lewat UI |
 | M7 Deployment                        | **Ditutup dari sisi kode (22 Nov 2026)** atas keputusan pemilik: produksi aktif di https://recoffee-ten.vercel.app, login Google terbukti, 28 QR dibuat, keep-alive hijau. Tindak lanjut: `qris.png` dan cetak QR                                                                  |
-| M8 Laporan akhir dan persiapan demo  | **Laporan terisi di Google Docs (22 Nov 2026)**: 123 halaman, 6 bab, 42 gambar, 83 tabel, daftar isi otomatis. Sisa: nama dosen, tab kanan di daftar gambar/tabel, hasil UAT, skenario demo                                                                                        |
+| M8 Laporan akhir dan persiapan demo  | **Laporan dirapikan di Google Docs (2 Des 2026)**: 130 halaman, 47 gambar, 83 tabel, daftar isi, daftar gambar/tabel bernomor halaman. Sisa: hasil UAT, skenario demo, konfirmasi prodi |
 
 ---
 
@@ -54,6 +54,30 @@ bisa langsung mengerjakan tanpa menggali ulang.
 | 4. Jurnal                    | Terpisah dari build aplikasi (kelompok 2 sampai 3 orang)              | Belum jelas apakah diminta dosen. Tidak dikerjakan kecuali pemilik meminta                                       |
 
 Estimasi PRD: 8 jam, peran PM dan QA/Dokumentasi.
+
+### Sesi 2 Des 2026: laporan dirapikan
+
+Permintaan pemilik: rapikan dokumen di link yang sama, ambil tangkapan layar baru dari Chrome, cek setiap halaman.
+
+- **Tangkapan layar baru** dari produksi lewat Chrome pemilik (alur lengkap di meja 7: pesan, minta bill QRIS, konfirmasi
+  kasir): 14 berkas `docs/laporan/gambar/app-*.jpg`. Halaman pelanggan dipotong selebar kolom HP; email Google di header
+  admin ditutup. Alur ini membuktikan TC-11 (gambar QRIS tampil) dan TC-17 di produksi. Data uji: satu sesi meja 7
+  (Rp48.000, QRIS) yang sudah dikonfirmasi, dan pesanannya masih berstatus baru di antrian.
+- **Diagram:** network diagram digambar ulang dua baris (`scripts/generate-network-laporan.py`), DFD level 0 vertikal, Gantt
+  dengan huruf lebih besar.
+- **Naskah:** istilah asing otomatis dicetak miring (`ISTILAH_ASING` di `scripts/build-laporan.py`), lebar minimal kolom tabel
+  mengikuti kata terpanjang, dua tangkapan layar HP bisa berdampingan (`![a](x){6.3} | ![b](y){6.3}`), sampul muat satu
+  halaman, TC-11 dan B-03 diperbarui di BAB V dan VI, deviasi UAT ditulis jujur di 6.2, tanggal BAST dikosongkan.
+- **Google Docs (link sama):** isi lama dihapus lalu ditempel ulang. Clipboard: bila `set-clip-html.ps1` gagal ("Requested
+  Clipboard operation did not succeed"), pakai `Set-Clipboard -Value <html> -AsHtml` di PowerShell 5.1, dan pecah bagian di
+  atas sekitar 2,5 MB. Lalu `scripts/rapikan-gdocs.py`: `pagebreak` (12 judul utama), daftar isi lewat menu, `halaman`
+  dengan `--geser 1` (sampul tanpa nomor, jadi nomor footer = halaman fisik dikurangi 1), tab kanan di penggaris untuk daftar
+  gambar/tabel, `keepnext` untuk judul dan keterangan tabel, lalu `perbarui` setelah halaman bergeser. Daftar isi disegarkan
+  lewat tombol putar dan fontnya dikembalikan ke Times New Roman (penyegaran mengembalikannya ke Arial).
+- **Hasil cek PDF:** 130 halaman, tidak ada judul atau keterangan tabel yang tertinggal di bawah halaman, tidak ada halaman
+  kosong, 130 nomor di daftar gambar/tabel cocok dengan halaman sebenarnya, 120 subjudul di daftar isi cocok.
+- **Belum:** halaman depan masih bernomor angka biasa (Google Docs tidak punya nomor romawi), judul bab satu baris, hasil UAT
+  kosong sampai sesi dijalankan.
 
 ### Hasil sesi 22 Nov 2026: laporan di Google Docs
 

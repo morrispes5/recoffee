@@ -82,39 +82,47 @@ Tabel: Fungsi database dan perannya
 
 ## 5.4 Tampilan Aplikasi
 
+Tangkapan layar berikut diambil dari aplikasi produksi di https://recoffee-ten.vercel.app pada 2 Desember 2026, dengan menjalankan satu alur lengkap di meja 7: memesan, meminta bill dengan QRIS, lalu dikonfirmasi kasir. Halaman pelanggan ditampilkan dalam lebar layar HP.
+
 ### 5.4.1 Halaman Pelanggan
 
-![Beranda dengan kotak input nomor meja](ui-beranda.jpg){7}
+![Beranda dengan kotak input nomor meja](app-beranda.jpg){6.3} | ![Halaman menu meja 7 per kategori](app-menu-meja.jpg){6.3}
 
-![Halaman menu meja dengan daftar harga per kategori](ui-menu-meja.png){7}
+Pelanggan masuk ke halaman meja dengan memindai QR atau mengetik nomor meja di beranda. Menu ditampilkan sebagai daftar harga per kategori. Setiap menu yang ditambahkan memunculkan bar "Lihat pesanan" berisi jumlah item dan total.
 
-![Sheet keranjang sebelum pesanan dikirim](ui-keranjang.png){7}
+![Menu yang sudah ditambahkan dan bar Lihat pesanan](app-menu-keranjang.jpg){6.3} | ![Sheet keranjang sebelum pesanan dikirim](app-keranjang.jpg){6.3}
 
 ![Permintaan masuk dengan Google saat mengirim pesanan tanpa login](tc26-kirim-tanpa-login.jpg){9}
 
-![Form lengkapi data diri pada login pertama](tc27-lengkapi-data-diri.jpg){15}
+![Form lengkapi data diri pada login pertama](tc27-lengkapi-data-diri.jpg){14}
 
-![Validasi nama dan nomor HP pada form data diri](tc28-tc29-validasi-data-diri.jpg){15}
+![Validasi nama dan nomor HP pada form data diri](tc28-tc29-validasi-data-diri.jpg){14}
 
-![Pesanan pertama berhasil terkirim](tc08-kirim-pesanan-pertama.jpg){15}
+![Dialog pesanan terkirim](app-pesanan-terkirim.jpg){6.3} | ![Tagihan meja 7 sebelum bill diminta](app-tagihan.jpg){6.3}
 
-![Pesanan kedua masuk ke sesi dan tagihan yang sama](tc09-pesanan-kedua-satu-sesi.jpg){15}
+![Pilihan cara bayar saat minta bill](app-pilih-bayar.jpg){6.3} | ![Panel QRIS dengan nominal yang harus dibayar](app-qris.jpg){6.3}
 
-![Halaman tagihan setelah bill diminta, tombol tambah pesanan nonaktif](tc12-bill-sudah-diminta.jpg){15}
-
-![Panel QRIS dengan nominal yang harus dibayar](tc11-panel-qris.jpg){15}
+![Layar terima kasih setelah pembayaran dikonfirmasi kasir](app-terima-kasih.jpg){6.3}
 
 ### 5.4.2 Halaman Kasir dan Manajer
 
-![Halaman login kasir dan manajer](ui-admin-masuk.png){14}
+![Halaman login kasir dan manajer](ui-admin-masuk.png){13}
 
 ![Penolakan akun Google yang tidak terdaftar sebagai admin](tc14-akun-bukan-admin.png){8}
 
-![Dasbor dengan ringkasan hari ini dan denah 28 meja; meja kuning berstatus minta bill](tc11-dasbor-meja-minta-bill.jpg){15}
+![Dasbor kasir dengan ringkasan hari ini, denah 28 meja, dan panel perlu ditagih](app-dasbor.jpg){14}
 
-![Detail meja dengan nama dan nomor HP pemesan serta dialog konfirmasi bayar](tc17-detail-meja-konfirmasi.jpg){15}
+Dasbor menampilkan empat kartu ringkasan (pendapatan hari ini, tagihan berjalan, pesanan menunggu, dan minta bill), denah 28 meja, panel meja yang perlu ditagih, dan lima menu terlaris hari ini. Setiap meja menampilkan teks status, bukan hanya warna. Meja kuning berstatus minta bill beserta metode bayar yang dipilih pelanggan.
 
-Dasbor menampilkan empat kartu ringkasan (pendapatan hari ini, tagihan berjalan, pesanan menunggu, dan minta bill), denah 28 meja, panel meja yang perlu ditagih, dan lima menu terlaris hari ini. Setiap meja menampilkan teks status dan total berjalan, bukan hanya warna.
+![Antrian pesanan urut dari yang terlama](app-antrian.jpg){14}
+
+![Detail meja 7 dengan nama dan nomor HP pemesan](app-detail-meja.jpg){14}
+
+![Dialog konfirmasi pembayaran](app-konfirmasi-bayar.jpg){14}
+
+![Halaman kelola menu untuk manajer kafe](app-kelola-menu.jpg){14}
+
+Alamat email akun Google pada bagian atas halaman admin disamarkan pada tangkapan layar di atas.
 
 ## 5.5 Deployment
 
@@ -138,7 +146,7 @@ Tabel: Ringkasan hasil pengujian
 | Unit dan komponen | Vitest, Testing Library, axe-core | 94 tes lulus dari 13 berkas |
 | Keamanan database tanpa login | Skrip rls_check.sql | 9 pemeriksaan lulus |
 | Aturan bisnis database | Skrip aturan_bisnis.sql | 39 pemeriksaan lulus, 0 gagal |
-| Black box lewat aplikasi | Browser Chrome | 29 kasus lulus lewat antarmuka, 2 lulus lewat uji database, 1 lulus sebagian dari 32 kasus |
+| Black box lewat aplikasi | Browser Chrome | 30 kasus lulus lewat antarmuka dan 2 lulus lewat uji database, dari 32 kasus |
 | Aksesibilitas dasar | Hitungan kontras, audit label, keyboard, axe-core | 2 temuan, keduanya diperbaiki |
 | Build dan lint | npm run build, npm run lint | Lolos |
 
@@ -163,7 +171,7 @@ Tabel: Hasil black box testing
 | TC-08 | Kirim pesanan pertama | Login dan data diri lengkap, keranjang berisi, kirim | Berhasil, meja terisi di denah, nama pemesan tampil di antrean | Lulus |
 | TC-09 | Kirim pesanan kedua | Kirim lagi di meja yang sama | Masuk sesi yang sama, total bertambah | Lulus |
 | TC-10 | Dua perangkat satu meja | Akun A dan B mengirim di meja 18 | Satu sesi, kedua pesanan tercatat dengan nama masing-masing | Lulus (uji database) |
-| TC-11 | Minta bill dengan QRIS | Tagihan, Minta bill, QRIS | Gambar QRIS dan total tampil; meja kuning di denah | Sebagian |
+| TC-11 | Minta bill dengan QRIS | Tagihan, Minta bill, QRIS | Gambar QRIS dan total tampil; meja kuning di denah | Lulus |
 | TC-12 | Pesan setelah minta bill | Coba tambah pesanan | Tombol nonaktif dan pesan bill sudah diminta | Lulus |
 | TC-13 | Login admin terdaftar | Login Google dengan email terdaftar | Masuk ke dasbor dan denah | Lulus |
 | TC-14 | Login admin tidak terdaftar | Login Google dengan email lain | Ditolak, keluar otomatis, pesan bukan admin | Lulus |
@@ -186,7 +194,7 @@ Tabel: Hasil black box testing
 | TC-31 | Privasi nomor HP | Akun B membuka tagihan meja 18 | Nama pemesan lain tampil, nomor HP tidak | Lulus |
 | TC-32 | Ubah data diri | Ubah nama dari menu ubah data diri | Nama baru tampil di pesanan berikutnya dan di antrean | Lulus |
 
-Dari 23 kasus berprioritas tinggi, 22 kasus lulus dan 1 kasus lulus sebagian. TC-11 lulus sebagian karena alur minta bill, status meja kuning, dan nominal sudah benar, tetapi gambar QRIS kafe belum dipasang sehingga panel menampilkan penanda "Gambar QRIS belum dipasang" (bug B-03).
+Seluruh 23 kasus berprioritas tinggi lulus. TC-11 sempat lulus sebagian karena gambar QRIS kafe belum dipasang (bug B-03). Setelah gambar dipasang, TC-11 diuji ulang di produksi pada 2 Desember 2026: panel QRIS menampilkan gambar QRIS dan nominal Rp48.000, dan meja 7 tampil kuning di denah kasir (Gambar 5.16 dan 5.20).
 
 ### 5.6.4 Boundary Value Analysis
 
@@ -208,7 +216,7 @@ Tabel: Daftar bug yang ditemukan
 | --- | --- | --- | --- | --- |
 | B-01 | Pesanan dari sesi yang dibatalkan tetap muncul di antrean barista dan ikut dihitung di dasbor | Sedang | Antrean dan ringkasan hari ini mengabaikan sesi berstatus batal | Selesai |
 | B-02 | Batas kolom input terlalu pucat (kontras 1,29:1, di bawah syarat 3:1) | Rendah | Token warna baru untuk batas kolom dengan kontras 3,69:1 | Selesai |
-| B-03 | Gambar QRIS kafe belum ada sehingga panel QRIS menampilkan penanda | Sedang | Menunggu gambar QRIS dari pemilik kafe | Terbuka |
+| B-03 | Gambar QRIS kafe belum ada sehingga panel QRIS menampilkan penanda | Sedang | Gambar QRIS yang sudah dipotong (tanpa nama merchant, NMID, dan alamat) dipasang sebagai public/qris.png | Selesai |
 | B-04 | Akun bukan admin dikeluarkan tanpa pesan penolakan | Rendah | Halaman admin mengingat status penolakan sebelum mengalihkan; ditambah satu tes baru | Selesai |
 
 ### 5.6.6 Pengujian Aksesibilitas

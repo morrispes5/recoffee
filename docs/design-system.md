@@ -243,7 +243,9 @@ papan menu, sofa, tanaman, lampu gantung. 28 meja (meja jendela 1–5, bundar 6�
 
 - **Kosong:** kursi dirapikan, tidak ada orang.
 - **Terisi:** kursi bergeser, orang duduk muncul, cangkir beruap, chip total berjalan, baki + angka bila ada pesanan belum diantar.
-- **Minta bill:** cincin kuningan berdenyut di lantai, lonceng melayang, chip "Minta bill" + QRIS/Kasir.
+- **Minta bill:** cincin kuningan berdenyut di lantai, chip kuningan "Bill" + QRIS/Kasir dengan ikon lonceng yang bergoyang
+  di dalam chip (bukan gelembung melayang, supaya tidak menimpa chip meja tetangga). Chip meja jendela 1–5 diletakkan
+  lebih tinggi dan selang-seling agar tidak menabrak baris meja bulat di depannya.
 - Hover/fokus mengangkat meja dan menampilkan kartu info (total, lama duduk, pesanan belum diantar). Meja terisi adalah
   link ke detail meja; status juga ditulis sebagai teks (tidak hanya warna). Tombol "Denah 3D / Daftar"; di bawah
   640 px default ke tampilan Daftar.

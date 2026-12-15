@@ -241,6 +241,21 @@ function totalSingkat(total: number): string {
   return `Rp${Math.round(total / 1000)}rb`;
 }
 
+/** Lonceng kecil di dalam chip "Bill"; bergoyang supaya meja yang minta bill langsung terlihat. */
+function IkonLonceng({ x }: { x: number }) {
+  return (
+    <g transform={`translate(${x} 0)`}>
+      <g className="kafe-goyang">
+        <path
+          d="M0 -7.5 q-5 0 -5 5.8 v3.4 l-1.9 2 h13.8 l-1.9 -2 v-3.4 q0 -5.8 -5 -5.8 z"
+          className="fill-tubruk"
+        />
+        <circle cx={0} cy={5.6} r={1.6} className="fill-tubruk" />
+      </g>
+    </g>
+  );
+}
+
 function Chip({ meja }: { meja: StatusMejaRow }) {
   const bill = meja.status === 'minta_bill';
   const teks = bill
@@ -248,11 +263,14 @@ function Chip({ meja }: { meja: StatusMejaRow }) {
       ? `Bill ${LABEL_METODE[meja.metode_bayar]}`
       : 'Bill'
     : totalSingkat(meja.total);
-  const lebar = 32 + lebarTeks(teks) + 8;
+  // Chip "Bill" diberi ruang untuk ikon lonceng di sisi kiri.
+  const geser = bill ? 18 : 0;
+  const lebar = 32 + geser + lebarTeks(teks) + 8;
+  const kiri = -lebar / 2;
   return (
     <g>
       <rect
-        x={-lebar / 2}
+        x={kiri}
         y={-11}
         width={lebar}
         height={22}
@@ -260,9 +278,15 @@ function Chip({ meja }: { meja: StatusMejaRow }) {
         className={bill ? 'fill-lampu stroke-tubruk/30' : 'fill-putih stroke-garis'}
         strokeWidth={1}
       />
-      <circle cx={-lebar / 2 + 12} cy={0} r={9} className={bill ? 'fill-tubruk' : 'fill-blirik'} />
+      {bill ? <IkonLonceng x={kiri + 12} /> : null}
+      <circle
+        cx={kiri + 12 + geser}
+        cy={0}
+        r={9}
+        className={bill ? 'fill-tubruk' : 'fill-blirik'}
+      />
       <text
-        x={-lebar / 2 + 12}
+        x={kiri + 12 + geser}
         y={4.2}
         textAnchor="middle"
         fontSize={meja.nomor > 9 ? 10.5 : 12}
@@ -272,7 +296,7 @@ function Chip({ meja }: { meja: StatusMejaRow }) {
         {meja.nomor}
       </text>
       <text
-        x={-lebar / 2 + 27}
+        x={kiri + 27 + geser}
         y={4.4}
         fontSize={12}
         fontWeight={600}
@@ -294,27 +318,6 @@ function Chip({ meja }: { meja: StatusMejaRow }) {
           </text>
         </g>
       ) : null}
-    </g>
-  );
-}
-
-function BelKuningan({ angkat }: { angkat: number }) {
-  return (
-    <g transform={`translate(0 ${angkat})`}>
-      <g className="kafe-ayun">
-        <g transform="translate(0 -134)">
-          <path
-            d="M-15 -13 h30 a5 5 0 0 1 5 5 v13 a5 5 0 0 1 -5 5 h-9 l-6 7 l-6 -7 h-9 a5 5 0 0 1 -5 -5 v-13 a5 5 0 0 1 5 -5 z"
-            className="fill-lampu stroke-tubruk"
-            strokeWidth={1.4}
-          />
-          <path
-            d="M0 -9 q-6 0 -6 7 v4 l-2.2 2.4 h16.4 l-2.2 -2.4 v-4 q0 -7 -6 -7 z"
-            className="fill-tubruk"
-          />
-          <circle cx={0} cy={7} r={1.8} className="fill-tubruk" />
-        </g>
-      </g>
     </g>
   );
 }
@@ -454,7 +457,6 @@ export const MejaIso = memo(function MejaIso({ meja, tata, onSorot }: MejaIsoPro
             </m.g>
           ) : null}
         </AnimatePresence>
-        {bill ? <BelKuningan angkat={tata.angkat} /> : null}
       </g>
     </>
   );

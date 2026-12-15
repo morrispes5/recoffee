@@ -97,6 +97,7 @@ function baris(
   v: number,
   us: readonly number[],
   selangSeling = false,
+  dasar = 0,
 ): TataMeja[] {
   return us.map((u, i) => ({
     nomor: awal + i,
@@ -104,13 +105,14 @@ function baris(
     v,
     jenis,
     kursi,
-    angkat: selangSeling && i % 2 === 1 ? ANGKAT : 0,
+    angkat: dasar + (selangSeling && i % 2 === 1 ? ANGKAT : 0),
   }));
 }
 
 /** 28 meja: meja counter di jendela, meja bulat, meja kotak, meja komunal, sudut lounge. */
 export const TATA_MEJA: readonly TataMeja[] = [
-  ...baris(1, 'counter', 1, 1.0, [3.0, 4.4, 5.8, 7.2, 8.6], true),
+  // Chip meja jendela dinaikkan 40 lagi supaya tidak menabrak chip baris meja bulat di depannya.
+  ...baris(1, 'counter', 1, 1.0, [3.0, 4.4, 5.8, 7.2, 8.6], true, -40),
   ...baris(6, 'bulat', 2, 3.8, [2.0, 4.0, 6.0, 8.0, 10.2, 12.2, 14.2], true),
   ...baris(13, 'kotak', 4, 6.2, [2.8, 5.0, 7.2, 9.4, 11.6, 13.8]),
   ...baris(19, 'kotak', 4, 8.9, [4.6, 6.9, 9.2]),

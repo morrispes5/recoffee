@@ -18,10 +18,10 @@ type Tampilan = 'denah' | 'daftar';
 
 const GAYA = `
 @keyframes kafe-denyut{0%{transform:scale(.72);opacity:.9}100%{transform:scale(1.5);opacity:0}}
-@keyframes kafe-ayun{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 .kafe-denyut{transform-box:fill-box;transform-origin:center;animation:kafe-denyut 2s ease-out infinite}
-.kafe-ayun{animation:kafe-ayun 1.6s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){.kafe-denyut,.kafe-ayun{animation:none}}
+@keyframes kafe-goyang{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(-16deg)}20%,40%{transform:rotate(16deg)}50%{transform:rotate(-6deg)}}
+.kafe-goyang{transform-box:fill-box;transform-origin:50% 0;animation:kafe-goyang 1.8s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.kafe-denyut,.kafe-goyang{animation:none}}
 `;
 
 type Barang =

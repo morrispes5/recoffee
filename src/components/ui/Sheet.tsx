@@ -23,7 +23,7 @@ export function Sheet({ open, onClose, title, children, footer }: SheetProps) {
       {...dialogProps}
       aria-labelledby={titleId}
       className={cn(
-        'mx-auto mt-auto mb-0 flex max-h-[88dvh] w-full max-w-pelanggan flex-col rounded-t-ui border border-b-0 border-garis bg-putih p-0 text-tubruk not-open:hidden',
+        'mx-auto mt-auto mb-0 flex max-h-[88dvh] w-full max-w-pelanggan flex-col rounded-t-besar border border-b-0 border-garis bg-putih p-0 text-tubruk not-open:hidden',
         'translate-y-full transition-[translate,overlay,display] transition-discrete duration-200 ease-out',
         'open:translate-y-0 starting:open:translate-y-full',
         'backdrop:bg-tubruk/40',

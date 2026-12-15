@@ -1,5 +1,5 @@
 import { AnimatePresence, m } from 'motion/react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { CangkirTubruk } from '../../components/brand/icons';
 import { Button, InlineMessage, Skeleton } from '../../components/ui';
@@ -7,6 +7,7 @@ import { cn } from '../../lib/cn';
 import { toUserMessage } from '../../lib/errors';
 import { notify } from '../../lib/notify';
 import { formatJam } from '../../lib/format';
+import { lamaSejak } from '../../lib/waktu';
 import { StatusPesananBadge } from '../tagihan/StatusPesananBadge';
 import { LANGKAH_BERIKUTNYA, type StatusAntrian } from './api';
 import { useAntrian, useUbahStatusPesanan } from './hooks';
@@ -19,11 +20,22 @@ const FILTER: { value: Filter; label: string }[] = [
   { value: 'diproses', label: 'Diproses' },
 ];
 
+/** Jam berjalan untuk teks "menunggu X menit"; diperbarui tiap 30 detik. */
+function useSekarang(intervalMs = 30_000): Date {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(new Date()), intervalMs);
+    return () => window.clearInterval(id);
+  }, [intervalMs]);
+  return now;
+}
+
 /** Antrian pesanan untuk barista, urut dari yang terlama (FR-16, FR-17, PRD 16.8). */
 export function AntrianList() {
   const antrianQ = useAntrian();
   const ubah = useUbahStatusPesanan();
   const [filter, setFilter] = useState<Filter>('semua');
+  const now = useSekarang();
 
   if (antrianQ.isPending) return <Skeleton lines={6} label="Memuat antrian" />;
   if (antrianQ.isError) {
@@ -59,7 +71,7 @@ export function AntrianList() {
             className={cn(
               'inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-body-s font-medium transition-colors duration-150',
               filter === f.value
-                ? 'border-tubruk bg-tubruk text-putih'
+                ? 'border-tubruk bg-tubruk text-susu'
                 : 'border-garis bg-putih text-tubruk hover:border-tubruk',
             )}
           >
@@ -70,8 +82,8 @@ export function AntrianList() {
       </div>
 
       {rows.length === 0 ? (
-        <div className="flex animate-muncul items-center gap-4 rounded-ui border border-garis bg-putih px-5 py-8 text-ampas">
-          <CangkirTubruk size={36} />
+        <div className="flex animate-muncul items-center gap-4 rounded-kartu border border-garis/80 bg-putih px-6 py-10 text-ampas shadow-lembut">
+          <CangkirTubruk size={40} aria-hidden="true" />
           <p>
             {semua.length === 0
               ? 'Antrian kosong. Pesanan baru akan muncul di sini.'
@@ -79,7 +91,7 @@ export function AntrianList() {
           </p>
         </div>
       ) : (
-        <ul className="flex flex-col divide-y divide-garis overflow-hidden rounded-ui border border-garis bg-putih">
+        <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           <AnimatePresence initial={false}>
             {rows.map((r) => {
               const langkah = LANGKAH_BERIKUTNYA[r.status];
@@ -87,62 +99,68 @@ export function AntrianList() {
                 <m.li
                   key={r.id}
                   layout
-                  initial={{ opacity: 0, x: -32 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: 48 }}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.96 }}
                   transition={{ type: 'spring', stiffness: 380, damping: 32 }}
                   className={cn(
-                    'grid grid-cols-[auto_1fr_auto] items-start gap-x-4 gap-y-2 border-l-4 px-4 py-4 sm:px-5 md:grid-cols-[4rem_5.5rem_8rem_minmax(0,1fr)_6.5rem_7rem] md:items-center',
-                    r.status === 'baru' ? 'border-l-blirik' : 'border-l-transparent',
+                    'flex flex-col gap-4 rounded-kartu border bg-putih p-5 shadow-lembut',
+                    r.status === 'baru' ? 'border-blirik/60' : 'border-garis/80',
                   )}
                 >
-                  <span className="text-body-s text-ampas tabular-nums md:text-body">
-                    {formatJam(r.created_at)}
-                  </span>
-                  <span className="flex flex-wrap gap-x-3 md:contents">
-                    <Link
-                      to={`/admin/meja/${r.nomor_meja}`}
-                      className="font-semibold underline-offset-2 hover:underline"
-                    >
-                      Meja {r.nomor_meja}
-                    </Link>
-                    <span className="truncate text-ampas md:text-tubruk">{r.pelanggan_nama}</span>
-                  </span>
-                  <span className="row-span-2 md:hidden">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <Link
+                        to={`/admin/meja/${r.nomor_meja}`}
+                        className="font-display text-[1.5rem] leading-tight underline-offset-4 hover:underline"
+                      >
+                        Meja {r.nomor_meja}
+                      </Link>
+                      <p className="truncate text-body-s text-ampas">{r.pelanggan_nama}</p>
+                    </div>
                     <StatusPesananBadge status={r.status} />
-                  </span>
-                  <span className="col-span-2 col-start-1 md:col-span-1 md:col-start-auto">
-                    {r.items.map((i) => `${i.qty} × ${i.nama_menu}`).join(', ')}
+                  </div>
+
+                  <div className="flex flex-col gap-1 border-y border-dashed border-garis py-3">
+                    {r.items.map((i) => (
+                      <p key={i.nama_menu} className="flex gap-2">
+                        <span className="tabular-nums text-ampas">{i.qty} ×</span>
+                        <span>{i.nama_menu}</span>
+                      </p>
+                    ))}
                     {r.catatan ? (
-                      <span className="block text-body-s text-ampas">Catatan: {r.catatan}</span>
+                      <p className="mt-1 text-body-s text-ampas">Catatan: {r.catatan}</p>
                     ) : null}
-                  </span>
-                  <span className="hidden md:block">
-                    <StatusPesananBadge status={r.status} />
-                  </span>
-                  <Button
-                    variant={r.status === 'baru' ? 'primary' : 'secondary'}
-                    className="col-span-3 md:col-span-1"
-                    loading={sedangDiubah === r.id}
-                    disabled={sedangDiubah !== null}
-                    onClick={() =>
-                      ubah.mutate(
-                        { id: r.id, dari: r.status, ke: langkah.ke },
-                        {
-                          onSuccess: () =>
-                            notify.success(
-                              r.status === 'baru'
-                                ? `Pesanan meja ${r.nomor_meja} sedang diproses`
-                                : `Pesanan meja ${r.nomor_meja} diantar`,
-                              r.status === 'baru' ? 'Selamat meracik!' : 'Selamat menikmati.',
-                            ),
-                          onError: (error) => notify.error('Status pesanan gagal diubah', error),
-                        },
-                      )
-                    }
-                  >
-                    {langkah.aksi}
-                  </Button>
+                  </div>
+
+                  <div className="mt-auto flex flex-col gap-3">
+                    <p className="text-body-s text-ampas tabular-nums">
+                      Masuk {formatJam(r.created_at)}, menunggu {lamaSejak(r.created_at, now)}
+                    </p>
+                    <Button
+                      variant={r.status === 'baru' ? 'primary' : 'secondary'}
+                      fullWidth
+                      loading={sedangDiubah === r.id}
+                      disabled={sedangDiubah !== null}
+                      onClick={() =>
+                        ubah.mutate(
+                          { id: r.id, dari: r.status, ke: langkah.ke },
+                          {
+                            onSuccess: () =>
+                              notify.success(
+                                r.status === 'baru'
+                                  ? `Pesanan meja ${r.nomor_meja} sedang diproses`
+                                  : `Pesanan meja ${r.nomor_meja} diantar`,
+                                r.status === 'baru' ? 'Selamat meracik!' : 'Selamat menikmati.',
+                              ),
+                            onError: (error) => notify.error('Status pesanan gagal diubah', error),
+                          },
+                        )
+                      }
+                    >
+                      {langkah.aksi}
+                    </Button>
+                  </div>
                 </m.li>
               );
             })}

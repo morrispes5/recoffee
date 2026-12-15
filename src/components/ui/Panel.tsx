@@ -23,11 +23,14 @@ export function Panel({
     <section
       aria-labelledby={judul && id ? id : undefined}
       style={style}
-      className={cn('animate-muncul rounded-ui border border-garis bg-putih p-5 sm:p-6', className)}
+      className={cn(
+        'animate-muncul rounded-kartu border border-garis/80 bg-putih p-5 shadow-lembut sm:p-7',
+        className,
+      )}
     >
       {judul ? (
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <h2 id={id} className="font-display text-[1.375rem] leading-tight">
+          <h2 id={id} className="font-display text-[1.5rem] leading-tight tracking-tight">
             {judul}
           </h2>
           {aksi}

@@ -26,7 +26,9 @@ import {
   TextArea,
   TextField,
 } from '../components/ui';
+import { DenahKafe } from '../features/admin-meja/denah/DenahKafe';
 import { formatRupiah } from '../lib/format';
+import type { StatusMejaRow } from '../types/domain';
 
 /** `/dev/ui` — katalog token, ikon, dan komponen. Hanya di mode dev (M1 tugas 8). */
 export default function DevUiPage() {
@@ -50,6 +52,7 @@ export default function DevUiPage() {
         <DialogDanSheet />
         <Loading />
         <Motion />
+        <DenahKafeContoh />
       </main>
     </div>
   );
@@ -406,6 +409,64 @@ function Motion() {
       <p className="text-body-s text-ampas">
         Satu momen saja, saat pesanan terkirim. Mati otomatis bila prefers-reduced-motion.
       </p>
+    </Bagian>
+  );
+}
+
+const CONTOH_AKTIF: Record<number, Partial<StatusMejaRow>> = {
+  2: { status: 'aktif', total: 48000, dibuka_at: '2026-12-15T02:10:00Z', pesanan_belum_diantar: 1 },
+  4: { status: 'aktif', total: 15000, dibuka_at: '2026-12-15T02:40:00Z' },
+  7: { status: 'aktif', total: 92000, dibuka_at: '2026-12-15T01:30:00Z', pesanan_belum_diantar: 2 },
+  9: {
+    status: 'minta_bill',
+    total: 57000,
+    metode_bayar: 'qris',
+    dibuka_at: '2026-12-15T01:50:00Z',
+    minta_bill_at: '2026-12-15T02:45:00Z',
+  },
+  14: { status: 'aktif', total: 126000, dibuka_at: '2026-12-15T02:00:00Z' },
+  16: {
+    status: 'minta_bill',
+    total: 83000,
+    metode_bayar: 'kasir',
+    dibuka_at: '2026-12-15T01:20:00Z',
+    minta_bill_at: '2026-12-15T02:50:00Z',
+    pesanan_belum_diantar: 1,
+  },
+  20: { status: 'aktif', total: 34000, dibuka_at: '2026-12-15T02:30:00Z' },
+  23: {
+    status: 'aktif',
+    total: 71000,
+    dibuka_at: '2026-12-15T02:05:00Z',
+    pesanan_belum_diantar: 3,
+  },
+  24: {
+    status: 'minta_bill',
+    total: 22000,
+    dibuka_at: '2026-12-15T02:20:00Z',
+    minta_bill_at: '2026-12-15T02:52:00Z',
+  },
+  26: { status: 'aktif', total: 39000, dibuka_at: '2026-12-15T02:35:00Z' },
+};
+
+const MEJA_CONTOH: StatusMejaRow[] = Array.from({ length: 28 }, (_, i) => ({
+  nomor: i + 1,
+  kapasitas: 4,
+  sesi_id: null,
+  status: 'kosong',
+  metode_bayar: null,
+  dibuka_at: null,
+  minta_bill_at: null,
+  total: 0,
+  pesanan_belum_diantar: 0,
+  ...CONTOH_AKTIF[i + 1],
+}));
+
+function DenahKafeContoh() {
+  const [now] = useState(() => new Date('2026-12-15T03:00:00Z'));
+  return (
+    <Bagian judul="Denah kafe (data contoh)">
+      <DenahKafe meja={MEJA_CONTOH} now={now} />
     </Bagian>
   );
 }

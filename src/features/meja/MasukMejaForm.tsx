@@ -62,10 +62,15 @@ export function MasukMejaForm() {
             setError(undefined);
           }}
           error={error}
-          className="text-center font-display text-[2rem] tabular-nums"
+          className="min-h-16! rounded-kartu! border-2! bg-kertas! text-center font-display text-[2.5rem] tabular-nums focus:border-blirik!"
         />
       </div>
-      <Button type="submit" fullWidth icon={<ArrowRight size={18} aria-hidden="true" />}>
+      <Button
+        type="submit"
+        fullWidth
+        className="min-h-14! text-body-l!"
+        icon={<ArrowRight size={18} aria-hidden="true" />}
+      >
         Mulai pesan
       </Button>
     </form>

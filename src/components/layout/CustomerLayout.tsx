@@ -1,23 +1,17 @@
 import { Outlet } from 'react-router';
-import { CustomerFooter } from './CustomerFooter';
 import { PageTransition } from './PageTransition';
 
 /**
- * Kerangka halaman pelanggan: satu kolom, maks 480 px, padding samping 20 px (PRD 15.4).
- * Di layar lebar kolom putih berdiri di atas latar `tegel` (lantai warung) dengan border `garis`,
- * supaya halaman tidak terlihat kosong di laptop.
+ * Kerangka halaman pelanggan (rombak premium 15 Des 2026): selebar layar. Setiap halaman
+ * mengatur kontainer dan footer sendiri, supaya landing page bisa penuh dan halaman menu
+ * bisa dua kolom di desktop tetapi tetap satu kolom di HP.
  */
 export function CustomerLayout() {
   return (
-    <div className="min-h-dvh bg-putih sm:bg-tegel">
-      <div className="latar-kopi mx-auto flex min-h-dvh w-full max-w-pelanggan flex-col bg-putih sm:border-x sm:border-garis">
-        <main className="flex-1 px-5">
-          <PageTransition>
-            <Outlet />
-          </PageTransition>
-        </main>
-        <CustomerFooter />
-      </div>
+    <div className="min-h-dvh bg-kertas text-tubruk">
+      <PageTransition>
+        <Outlet />
+      </PageTransition>
     </div>
   );
 }

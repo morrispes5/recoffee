@@ -6,7 +6,7 @@ Sistem pemesanan kopi berbasis meja (open bill) — proyek UAS Manajemen Proyek 
 - Progres per milestone: [`docs/PROGRESS.md`](docs/PROGRESS.md)
 - Operasional dan serah terima: [`docs/serah-terima.md`](docs/serah-terima.md)
 - Pindah ke akun client: [`docs/pindah-ke-client.md`](docs/pindah-ke-client.md)
-- Design system: [`docs/design-system.md`](docs/design-system.md)
+- Design system: [`docs/design-system.md`](docs/design-system.md) (tampilan premium sejak 15 Des 2026: landing page, menu dua kolom di desktop, lantai kafe isometrik di dasbor kasir; denah dengan data contoh bisa dilihat tanpa login di `/dev/ui`)
 - Dokumen MPPL (`docs/mppl/`): [project charter](docs/mppl/01-project-charter.md), [ruang lingkup dan WBS](docs/mppl/02-ruang-lingkup-wbs.md),
   [kebutuhan dan analisis data](docs/mppl/03-kebutuhan-dan-analisis-data.md), [use case](docs/mppl/04-use-case.md),
   [ERD, LRS, dan kamus data](docs/mppl/05-erd-lrs.md), [desain sistem dan antarmuka](docs/mppl/06-desain.md),

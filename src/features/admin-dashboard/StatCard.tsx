@@ -14,6 +14,12 @@ const IKON_TONE: Record<Tone, string> = {
   lampu: 'bg-lampu text-tubruk',
 };
 
+const AKSEN: Record<Tone, string> = {
+  netral: 'bg-krema',
+  blirik: 'bg-blirik',
+  lampu: 'bg-lampu',
+};
+
 /** Kartu angka utama di dasbor kasir; angka berjalan saat berubah. */
 export function StatCard({
   label,
@@ -34,30 +40,34 @@ export function StatCard({
   tone?: Tone;
   to?: string;
   delay?: number;
-  /** Beri garis tepi lampu, misalnya saat ada meja yang menunggu bill. */
+  /** Beri sorotan lampu (berpendar), misalnya saat ada meja yang menunggu bill. */
   sorot?: boolean;
 }) {
   const tampil = useCountUp(nilai);
   return (
     <m.article
-      whileHover={{ y: -3 }}
+      whileHover={{ y: -2 }}
       transition={{ type: 'spring', stiffness: 400, damping: 25 }}
       style={{ animationDelay: `${delay}ms` }}
       className={cn(
-        'animate-muncul flex flex-col gap-4 rounded-ui border bg-putih p-5 transition-colors duration-300',
-        sorot ? 'border-lampu' : 'border-garis',
+        'animate-muncul relative flex flex-col gap-5 overflow-hidden rounded-kartu border bg-putih p-5 shadow-lembut transition-[border-color,box-shadow] duration-300',
+        sorot ? 'border-lampu shadow-[0_18px_40px_-18px_var(--color-lampu)]' : 'border-garis/80',
       )}
     >
+      <span
+        aria-hidden="true"
+        className={cn('absolute inset-x-5 top-0 h-[3px] rounded-b-full', AKSEN[tone])}
+      />
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-body-s font-semibold text-ampas">{label}</h2>
         <span
           aria-hidden="true"
-          className={cn('grid size-10 place-items-center rounded-full', IKON_TONE[tone])}
+          className={cn('grid size-11 place-items-center rounded-ui', IKON_TONE[tone])}
         >
           {ikon}
         </span>
       </div>
-      <p className="font-display text-display-l tabular-nums" aria-live="polite">
+      <p className="font-display text-display-l leading-none tabular-nums" aria-live="polite">
         {rupiah ? formatRupiah(tampil) : tampil}
       </p>
       <div className="mt-auto flex items-end justify-between gap-3 text-body-s text-ampas">
@@ -66,7 +76,7 @@ export function StatCard({
           <Link
             to={to}
             aria-label={`Buka ${label.toLowerCase()}`}
-            className="group grid size-8 shrink-0 place-items-center rounded-full border border-garis text-tubruk transition-colors hover:border-tubruk"
+            className="group grid size-10 shrink-0 place-items-center rounded-full border border-garis text-tubruk transition-colors hover:border-tubruk hover:bg-tegel"
           >
             <ArrowRight
               size={16}

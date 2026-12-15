@@ -4,23 +4,46 @@ Log per milestone (PRD aturan 9). Centang DoD hanya bila sudah diverifikasi.
 
 ## Status singkat
 
-| Milestone                            | Status                                                                                                                                                                                                                                                                             |
-| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| M0 Perencanaan dan dokumen MPPL      | **Selesai (22 Nov 2026)**: dokumen `docs/mppl/01` sampai `09` dan ERD + LRS; tafsiran "data analisis" belum dikonfirmasi ke dosen                                                                                                                                                  |
-| M1 Setup project dan design system   | **Selesai (21 Nov 2026)**, kecuali tugas 10 (GitHub + Vercel)                                                                                                                                                                                                                      |
-| M2 Frontend pelanggan (mock)         | **Selesai (21 Nov 2026)**                                                                                                                                                                                                                                                          |
-| M3 Frontend admin (mock)             | **Selesai (21 Nov 2026)**                                                                                                                                                                                                                                                          |
-| M4 Backend Supabase                  | **Selesai (22 Nov 2026)**: database, RLS, dan login Google (mode Testing)                                                                                                                                                                                                          |
-| Revisi tampilan (permintaan pemilik) | **Selesai (21 Nov 2026)**                                                                                                                                                                                                                                                          |
-| M5 Integrasi frontend ↔ Supabase     | **Kode terintegrasi; login Google admin berhasil (22 Nov 2026)**. Uji dua akun lewat UI sebagian (TC-31 lulus; TC-10 dan TC-30 belum)                                                                                                                                              |
-| Dasbor admin + animasi (pemilik)     | **Selesai (22 Nov 2026)**                                                                                                                                                                                                                                                          |
-| Landing page nomor meja (pemilik)    | **Selesai (22 Nov 2026)**                                                                                                                                                                                                                                                          |
-| Menu kafe, alert, animasi (pemilik)  | **Selesai (22 Nov 2026)**                                                                                                                                                                                                                                                          |
+| Milestone                            | Status                                                                                                                                                                                                                                                                          |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M0 Perencanaan dan dokumen MPPL      | **Selesai (22 Nov 2026)**: dokumen `docs/mppl/01` sampai `09` dan ERD + LRS; tafsiran "data analisis" belum dikonfirmasi ke dosen                                                                                                                                               |
+| M1 Setup project dan design system   | **Selesai (21 Nov 2026)**, kecuali tugas 10 (GitHub + Vercel)                                                                                                                                                                                                                   |
+| M2 Frontend pelanggan (mock)         | **Selesai (21 Nov 2026)**                                                                                                                                                                                                                                                       |
+| M3 Frontend admin (mock)             | **Selesai (21 Nov 2026)**                                                                                                                                                                                                                                                       |
+| M4 Backend Supabase                  | **Selesai (22 Nov 2026)**: database, RLS, dan login Google (mode Testing)                                                                                                                                                                                                       |
+| Revisi tampilan (permintaan pemilik) | **Selesai (21 Nov 2026)**                                                                                                                                                                                                                                                       |
+| M5 Integrasi frontend ↔ Supabase     | **Kode terintegrasi; login Google admin berhasil (22 Nov 2026)**. Uji dua akun lewat UI sebagian (TC-31 lulus; TC-10 dan TC-30 belum)                                                                                                                                           |
+| Dasbor admin + animasi (pemilik)     | **Selesai (22 Nov 2026)**                                                                                                                                                                                                                                                       |
+| Landing page nomor meja (pemilik)    | **Selesai (22 Nov 2026)**                                                                                                                                                                                                                                                       |
+| Menu kafe, alert, animasi (pemilik)  | **Selesai (22 Nov 2026)**                                                                                                                                                                                                                                                       |
 | M6 Testing                           | **Selesai dari sisi kode**: 94 tes otomatis, black box 30 UI + 2 SQL dari 32, seluruh 23 kasus prioritas tinggi lulus (TC-11 lulus 2 Des 2026 setelah `qris.png` dipasang), 4 bug ditutup (B-01 sampai B-04). Tindak lanjut tidak memblokir: sesi UAT, TC-10 dan TC-30 lewat UI |
-| M7 Deployment                        | **Ditutup dari sisi kode (22 Nov 2026)** atas keputusan pemilik: produksi aktif di https://recoffee-ten.vercel.app, login Google terbukti, 28 QR dibuat, keep-alive hijau. Tindak lanjut: `qris.png` dan cetak QR                                                                  |
-| M8 Laporan akhir dan persiapan demo  | **Laporan dirapikan di Google Docs (2 Des 2026)**: 130 halaman, 47 gambar, 83 tabel, daftar isi, daftar gambar/tabel bernomor halaman. Sisa: hasil UAT, skenario demo, konfirmasi prodi |
+| M7 Deployment                        | **Ditutup dari sisi kode (22 Nov 2026)** atas keputusan pemilik: produksi aktif di https://recoffee-ten.vercel.app, login Google terbukti, 28 QR dibuat, keep-alive hijau. Tindak lanjut: `qris.png` dan cetak QR                                                               |
+| M8 Laporan akhir dan persiapan demo  | **Laporan dirapikan di Google Docs (2 Des 2026)**: 130 halaman, 47 gambar, 83 tabel, daftar isi, daftar gambar/tabel bernomor halaman. Sisa: hasil UAT, skenario demo, konfirmasi prodi                                                                                         |
 
 ---
+
+## Rombak frontend premium (15 Des 2026, permintaan pemilik)
+
+Pemilik meminta frontend dirombak total: kesan kafe specialty premium, responsif sungguhan di desktop (bukan kolom HP
+yang direntang), landing page lengkap (manfaat, keunggulan, kenapa pilih kami, fakta kopi, teks berjalan), banyak
+animasi dan SVG, dan dasbor kasir dengan denah kafe animasi (meja, kursi, orang duduk), bukan lingkaran. Pengerjaan
+memakai 5 agent atas permintaan pemilik (riset desain, landing, lantai kafe isometrik, halaman pemesanan, admin).
+
+- **Fondasi:** token baru di `src/styles/index.css` (palet espresso/krema/kuningan, Fraunces, radius 10/20/32 px,
+  shadow tipis, `max-w-situs`, `butiran`, `label-kecil`, `animate-marquee`, `animate-uap-loop`). `CustomerLayout`
+  kini selebar layar; tiap halaman mengatur kontainer dan footer sendiri. Library baru: `@fontsource-variable/fraunces`.
+  Detail di `docs/design-system.md` bagian "Rombak premium".
+- **Landing `/`:** `src/features/landing/` dan ilustrasi `src/components/brand/ilustrasi/`.
+- **Pemesanan:** `/meja/:nomor` dua kolom di desktop (panel "Pesanan kamu" menempel), tagihan bergaya struk.
+  Label status di tagihan pelanggan: "Baru diterima", "Sedang diracik", "Sudah diantar" (badge admin tetap).
+- **Admin:** sidebar espresso, kartu statistik baru, `DenahKafe` isometrik menggantikan `MejaBulat` (dihapus),
+  antrian bergaya tiket, tabel menu jadi kartu di HP, login dua kolom.
+- **Logika tidak diubah:** hooks, API, RLS, reducer keranjang, alur login. 94 tes otomatis tetap lulus.
+- PRD bagian 15 dan 16.6 masih menyebut desain lama (`MejaBulat`, latar putih); `docs/design-system.md` yang berlaku.
+- **Dicek:** landing, menu meja (desktop dan HP 375 px), login kasir, dan denah data contoh di browser lokal; dasbor
+  admin dengan data produksi dicek pemilik setelah login (denah 3D dan tampilan Daftar tampil). Dideploy ke Vercel
+  lewat push ke `main` (15 Des 2026).
+- **Belum:** screenshot laporan M8 masih tampilan lama.
 
 ## Pindah ke akun client (24 Nov 2026, berjalan)
 

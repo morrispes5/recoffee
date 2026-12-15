@@ -8,10 +8,10 @@ import { parseNomorMeja } from '../lib/meja';
 export default function AdminDetailMejaPage() {
   const nomor = parseNomorMeja(useParams().nomor);
   return (
-    <section className="flex flex-col gap-6">
+    <section className="flex flex-col gap-8">
       <Link
         to="/admin"
-        className="-ml-1 inline-flex min-h-11 items-center gap-2 self-start rounded-ui px-1 text-body-s text-ampas hover:text-tubruk"
+        className="-ml-1 inline-flex min-h-11 items-center gap-2 self-start rounded-ui px-2 text-body-s text-ampas hover:text-tubruk"
       >
         <ArrowLeft size={16} aria-hidden="true" />
         Denah meja

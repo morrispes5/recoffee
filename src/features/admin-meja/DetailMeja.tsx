@@ -68,6 +68,10 @@ function DetailMejaIsi({ detail }: { detail: DetailMejaData }) {
 
   const metode: MetodeBayar = metodePilihan ?? detail.metode_bayar ?? 'kasir';
   const belumDiantar = detail.pesanan.filter((p) => p.status !== 'diantar').length;
+  const jumlahItem = detail.pesanan.reduce(
+    (sum, p) => sum + p.items.reduce((s, item) => s + item.qty, 0),
+    0,
+  );
   const nomor = detail.nomor_meja;
 
   function tutupDialog() {
@@ -122,11 +126,14 @@ function DetailMejaIsi({ detail }: { detail: DetailMejaData }) {
 
   return (
     <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-      <div className="flex animate-muncul flex-col gap-6 rounded-ui border border-garis bg-putih p-5 sm:p-6">
-        <p className="text-body-s text-ampas">
-          Dibuka {formatJam(detail.dibuka_at)}
-          {detail.minta_bill_at ? `, bill diminta ${formatJam(detail.minta_bill_at)}` : ''}
-        </p>
+      <div className="flex animate-muncul flex-col gap-6 rounded-kartu border border-garis/80 bg-putih p-5 shadow-lembut sm:p-7">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-dashed border-garis pb-4">
+          <p className="font-display text-[1.25rem]">Rincian pesanan</p>
+          <p className="text-body-s text-ampas">
+            Dibuka {formatJam(detail.dibuka_at)}
+            {detail.minta_bill_at ? `, bill diminta ${formatJam(detail.minta_bill_at)}` : ''}
+          </p>
+        </div>
 
         {belumDiantar > 0 ? (
           <InlineMessage tone="info">
@@ -134,9 +141,9 @@ function DetailMejaIsi({ detail }: { detail: DetailMejaData }) {
           </InlineMessage>
         ) : null}
 
-        <ol className="flex flex-col divide-y divide-garis border-t border-garis">
+        <ol className="flex flex-col divide-y divide-dashed divide-garis">
           {detail.pesanan.map((p, i) => (
-            <li key={p.id} className="py-5">
+            <li key={p.id} className="py-5 first:pt-0 last:pb-0">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="font-semibold">
@@ -179,18 +186,25 @@ function DetailMejaIsi({ detail }: { detail: DetailMejaData }) {
         </ol>
       </div>
 
-      <aside className="flex animate-muncul flex-col gap-6 rounded-ui border border-garis bg-putih p-5 [animation-delay:80ms] sm:p-6 lg:sticky lg:top-24 lg:self-start">
-        <div>
-          <p className="text-body-s text-ampas">Total tagihan</p>
-          <p className="font-display text-display-l tabular-nums">{formatRupiah(detail.total)}</p>
+      <aside className="flex animate-muncul flex-col gap-6 rounded-kartu border border-garis/80 bg-putih p-5 shadow-lembut [animation-delay:80ms] sm:p-7 lg:sticky lg:top-28 lg:self-start">
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1 border-b border-dashed border-garis pb-4">
+            <div className="flex justify-between gap-3 text-body-s">
+              <span className="text-ampas">Jumlah item</span>
+              <span className="tabular-nums">{jumlahItem}</span>
+            </div>
+            <div className="flex justify-between gap-3 text-body-s">
+              <span className="text-ampas">Dipilih pelanggan</span>
+              <span className="font-medium">
+                {detail.metode_bayar ? LABEL_METODE[detail.metode_bayar] : 'belum memilih'}
+              </span>
+            </div>
+          </div>
+          <div>
+            <p className="text-body-s text-ampas">Total tagihan</p>
+            <p className="font-display text-display-l tabular-nums">{formatRupiah(detail.total)}</p>
+          </div>
         </div>
-
-        <p className="text-body-s">
-          <span className="text-ampas">Dipilih pelanggan: </span>
-          <span className="font-medium">
-            {detail.metode_bayar ? LABEL_METODE[detail.metode_bayar] : 'belum memilih'}
-          </span>
-        </p>
 
         <Select
           label="Metode bayar"
@@ -206,7 +220,7 @@ function DetailMejaIsi({ detail }: { detail: DetailMejaData }) {
           Konfirmasi bayar
         </Button>
 
-        <div className="mt-6 flex flex-col gap-2 border-t border-garis pt-6">
+        <div className="flex flex-col gap-2 border-t border-garis pt-6">
           <p className="text-body-s text-ampas">
             Pelanggan pergi tanpa bayar atau salah input? Sesi bisa dibatalkan, pesanan tetap
             tercatat.

@@ -22,9 +22,16 @@ function useSekarang(intervalMs = 30_000): Date {
   return now;
 }
 
+function sapaan(jam: number): string {
+  if (jam < 11) return 'Selamat pagi, kasir.';
+  if (jam < 15) return 'Selamat siang, kasir.';
+  if (jam < 18) return 'Selamat sore, kasir.';
+  return 'Selamat malam, kasir.';
+}
+
 /**
- * `/admin` Dasbor kasir: ringkasan hari ini, meja yang perlu ditagih, menu terlaris,
- * dan denah meja (PRD 16.6, diperkaya atas permintaan pemilik proyek).
+ * `/admin` Dasbor kasir: ringkasan hari ini, denah meja sebagai pusat layar,
+ * lalu meja yang perlu ditagih dan menu terlaris (PRD 16.6, diperkaya atas permintaan pemilik proyek).
  */
 export default function AdminDenahPage() {
   const now = useSekarang();
@@ -44,12 +51,10 @@ export default function AdminDenahPage() {
   const galat = denahQ.error ?? antrianQ.error ?? ringkasanQ.error;
 
   return (
-    <div className="flex flex-col gap-6">
-      <header className="flex animate-muncul flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-body-s text-ampas">{formatTanggalPanjang(now)}</p>
-          <h1 className="font-display text-display-l">Dasbor kasir</h1>
-        </div>
+    <div className="flex flex-col gap-8">
+      <header className="flex animate-muncul flex-col gap-2">
+        <p className="text-body-s text-ampas">{formatTanggalPanjang(now)}</p>
+        <h1 className="font-display text-display-l">{sapaan(now.getHours())}</h1>
       </header>
 
       {galat ? <InlineMessage tone="error">{toUserMessage(galat)}</InlineMessage> : null}
@@ -61,21 +66,21 @@ export default function AdminDenahPage() {
             nilai={ringkasan.pendapatan}
             rupiah
             tone="blirik"
-            ikon={<Money size={20} aria-hidden="true" />}
+            ikon={<Money size={22} aria-hidden="true" />}
             keterangan={`${ringkasan.transaksi} transaksi: QRIS ${ringkasan.perMetode.qris}, kasir ${ringkasan.perMetode.kasir}`}
           />
           <StatCard
             label="Tagihan berjalan"
             nilai={berjalan}
             rupiah
-            ikon={<Coffee size={20} aria-hidden="true" />}
+            ikon={<Coffee size={22} aria-hidden="true" />}
             keterangan={`${terisi} dari ${TOTAL_MEJA} meja terisi`}
             delay={60}
           />
           <StatCard
             label="Pesanan menunggu"
             nilai={antrian.length}
-            ikon={<ListChecks size={20} aria-hidden="true" />}
+            ikon={<ListChecks size={22} aria-hidden="true" />}
             keterangan={`Baru ${baru}, diproses ${antrian.length - baru}`}
             to="/admin/antrian"
             delay={120}
@@ -85,7 +90,7 @@ export default function AdminDenahPage() {
             nilai={mintaBill}
             tone="lampu"
             sorot={mintaBill > 0}
-            ikon={<Receipt size={20} aria-hidden="true" />}
+            ikon={<Receipt size={22} aria-hidden="true" />}
             keterangan={mintaBill > 0 ? 'Segera konfirmasi pembayaran' : 'Belum ada yang menunggu'}
             delay={180}
           />
@@ -93,33 +98,35 @@ export default function AdminDenahPage() {
       ) : !galat ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-busy="true">
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="rounded-ui border border-garis bg-putih p-5">
+            <div
+              key={i}
+              className="rounded-kartu border border-garis/80 bg-putih p-5 shadow-lembut"
+            >
               <Skeleton lines={3} label="Memuat ringkasan" />
             </div>
           ))}
         </div>
       ) : null}
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <Panel judul="Denah meja" id="judul-denah" delay={120}>
-          <DenahMeja />
+      <Panel judul="Lantai kafe, live" id="judul-denah" delay={120}>
+        <DenahMeja />
+      </Panel>
+
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <Panel judul="Perlu ditagih" id="judul-perlu-ditagih" delay={180}>
+          {denahQ.isSuccess ? (
+            <PerluDitagih meja={meja} now={now} />
+          ) : (
+            <Skeleton lines={2} label="Memuat" />
+          )}
         </Panel>
-        <div className="flex flex-col gap-6">
-          <Panel judul="Perlu ditagih" id="judul-perlu-ditagih" delay={180}>
-            {denahQ.isSuccess ? (
-              <PerluDitagih meja={meja} now={now} />
-            ) : (
-              <Skeleton lines={2} label="Memuat" />
-            )}
-          </Panel>
-          <Panel judul="Terlaris hari ini" id="judul-terlaris" delay={240}>
-            {ringkasan ? (
-              <Terlaris data={ringkasan.terlaris} />
-            ) : (
-              <Skeleton lines={4} label="Memuat" />
-            )}
-          </Panel>
-        </div>
+        <Panel judul="Terlaris hari ini" id="judul-terlaris" delay={240}>
+          {ringkasan ? (
+            <Terlaris data={ringkasan.terlaris} />
+          ) : (
+            <Skeleton lines={4} label="Memuat" />
+          )}
+        </Panel>
       </div>
     </div>
   );

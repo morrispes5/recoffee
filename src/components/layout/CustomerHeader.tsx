@@ -1,4 +1,4 @@
-import { Receipt, SignIn, SignOut } from '@phosphor-icons/react';
+import { Receipt, SignIn, SignOut, UserCircle } from '@phosphor-icons/react';
 import { useEffect } from 'react';
 import { Link } from 'react-router';
 import { konsumsiErrorLogin, PESAN_LOGIN_GAGAL } from '../../features/auth/oauthError';
@@ -8,10 +8,11 @@ import { toUserMessage } from '../../lib/errors';
 import { notify } from '../../lib/notify';
 import { CustomerTopBar } from './CustomerTopBar';
 
+/** Tombol nav atas: ikon saja di HP (target 44px), ikon + teks mulai layar sm. */
 export const linkHeaderClass =
-  'inline-flex min-h-11 items-center gap-1.5 rounded-ui px-2 text-body-s font-medium text-tubruk hover:bg-tegel';
+  'inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-2.5 text-body-s font-medium text-tubruk transition-colors duration-200 hover:bg-tegel sm:px-3';
 
-/** Header halaman meja: logo, link tagihan, Masuk / Keluar, sapaan (PRD 16.3). */
+/** Header halaman meja: logo, pill meja, tagihan, data diri, Masuk / Keluar (PRD 16.3). */
 export function CustomerHeader({
   nomorMeja,
   nama,
@@ -58,42 +59,43 @@ export function CustomerHeader({
   }
 
   return (
-    <>
-      <CustomerTopBar>
-        <Link to={`/meja/${nomorMeja}/tagihan`} className={linkHeaderClass}>
-          <Receipt size={18} aria-hidden="true" />
-          Tagihan meja
-        </Link>
-        {loading ? null : user ? (
-          <button type="button" onClick={() => void keluar()} className={linkHeaderClass}>
-            <SignOut size={18} aria-hidden="true" />
-            Keluar
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={() => void masuk()}
-            className="ml-1 inline-flex min-h-11 items-center gap-1.5 rounded-ui border border-garis px-3 text-body-s font-semibold text-tubruk hover:border-tubruk"
-          >
-            <SignIn size={18} aria-hidden="true" />
-            Masuk
-          </button>
-        )}
-      </CustomerTopBar>
+    <CustomerTopBar nomorMeja={nomorMeja}>
+      <Link to={`/meja/${nomorMeja}/tagihan`} className={linkHeaderClass} aria-label="Tagihan meja">
+        <Receipt size={20} aria-hidden="true" />
+        <span className="hidden sm:inline">Tagihan meja</span>
+      </Link>
       {user && nama ? (
-        <p className="mt-4 flex flex-wrap items-center gap-x-1 text-body-s text-ampas">
-          <span>
-            Halo, <span className="font-semibold text-tubruk">{nama}</span>.
-          </span>
-          <button
-            type="button"
-            onClick={onUbahProfil}
-            className="min-h-8 rounded-ui px-1 underline underline-offset-2 hover:text-tubruk"
-          >
-            Ubah data diri
-          </button>
-        </p>
+        <button
+          type="button"
+          onClick={onUbahProfil}
+          aria-label={`Halo, ${nama}. Ubah data diri`}
+          title="Ubah data diri"
+          className={linkHeaderClass}
+        >
+          <UserCircle size={20} aria-hidden="true" />
+          <span className="hidden max-w-[10ch] truncate sm:inline">{nama}</span>
+        </button>
       ) : null}
-    </>
+      {loading ? null : user ? (
+        <button
+          type="button"
+          onClick={() => void keluar()}
+          aria-label="Keluar"
+          className={linkHeaderClass}
+        >
+          <SignOut size={20} aria-hidden="true" />
+          <span className="hidden sm:inline">Keluar</span>
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={() => void masuk()}
+          className="ml-1 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-tubruk px-4 text-body-s font-semibold text-susu transition-colors duration-200 hover:bg-sangrai"
+        >
+          <SignIn size={18} aria-hidden="true" />
+          Masuk
+        </button>
+      )}
+    </CustomerTopBar>
   );
 }

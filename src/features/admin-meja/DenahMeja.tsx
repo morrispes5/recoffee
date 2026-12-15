@@ -1,12 +1,24 @@
+import { useEffect, useState } from 'react';
 import { KursiPlastik } from '../../components/brand/icons';
 import { Button, InlineMessage, Skeleton } from '../../components/ui';
 import { toUserMessage } from '../../lib/errors';
+import { DenahKafe } from './denah/DenahKafe';
 import { useDenah } from './hooks';
-import { MejaBulat } from './MejaBulat';
 
-/** Denah 28 meja + keterangan (FR-12, FR-21). Angka ringkasan ada di kartu dasbor. */
+/** Jam berjalan untuk teks "lama duduk"; cukup diperbarui tiap 30 detik. */
+function useSekarang(intervalMs = 30_000): Date {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(new Date()), intervalMs);
+    return () => window.clearInterval(id);
+  }, [intervalMs]);
+  return now;
+}
+
+/** Denah kafe 28 meja + keterangan (FR-12, FR-21). Data diambil sendiri lewat useDenah(). */
 export function DenahMeja() {
   const denahQ = useDenah();
+  const now = useSekarang();
 
   if (denahQ.isPending) return <Skeleton lines={6} label="Memuat denah" className="max-w-xl" />;
 
@@ -29,41 +41,14 @@ export function DenahMeja() {
   const terisi = meja.filter((m) => m.status !== 'kosong').length;
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6">
       {terisi === 0 ? (
         <p className="flex items-center gap-3 rounded-ui bg-tegel px-4 py-3 text-body-s text-ampas">
           <KursiPlastik size={24} />
           Semua meja kosong. Pesanan pertama akan membuka meja otomatis.
         </p>
       ) : null}
-
-      <ul className="grid grid-cols-4 gap-x-3 gap-y-6 sm:grid-cols-7">
-        {meja.map((m, i) => (
-          <li
-            key={m.nomor}
-            className="flex animate-muncul justify-center"
-            style={{ animationDelay: `${120 + i * 15}ms` }}
-          >
-            <MejaBulat meja={m} />
-          </li>
-        ))}
-      </ul>
-
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-garis pt-4 text-body-s text-ampas">
-        <span className="font-medium text-tubruk">Keterangan</span>
-        <span className="flex items-center gap-2">
-          <span aria-hidden="true" className="size-4 rounded-full border border-garis" />
-          Kosong
-        </span>
-        <span className="flex items-center gap-2">
-          <span aria-hidden="true" className="size-4 rounded-full bg-blirik" />
-          Terisi, angka = total berjalan
-        </span>
-        <span className="flex items-center gap-2">
-          <span aria-hidden="true" className="size-4 rounded-full bg-lampu" />
-          Minta bill
-        </span>
-      </div>
+      <DenahKafe meja={meja} now={now} />
     </div>
   );
 }

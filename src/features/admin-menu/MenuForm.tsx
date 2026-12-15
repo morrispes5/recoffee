@@ -113,11 +113,16 @@ function MenuFormIsi({ open, onClose, menu, kategoriAwal = 'kopi', onSaved }: Me
             inputMode="numeric"
           />
         </div>
-        <div className="mt-1 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Button variant="secondary" onClick={onClose} disabled={simpan.isPending}>
+        <div className="mt-1 flex flex-col-reverse gap-3 border-t border-garis pt-5 sm:flex-row sm:justify-end">
+          <Button
+            variant="secondary"
+            className="w-full sm:w-auto"
+            onClick={onClose}
+            disabled={simpan.isPending}
+          >
             Batal
           </Button>
-          <Button type="submit" loading={simpan.isPending}>
+          <Button type="submit" className="w-full sm:w-auto" loading={simpan.isPending}>
             {menu ? 'Simpan perubahan' : 'Tambah menu'}
           </Button>
         </div>

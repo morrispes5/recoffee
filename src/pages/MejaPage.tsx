@@ -1,17 +1,19 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { CangkirTubruk, Uap } from '../components/brand/icons';
+import { CustomerFooter } from '../components/layout/CustomerFooter';
 import { CustomerHeader } from '../components/layout/CustomerHeader';
-import { LangkahPesan } from '../features/menu/LangkahPesan';
+import { kontainerClass } from '../components/layout/CustomerTopBar';
 import { Button, InlineMessage, Skeleton } from '../components/ui';
 import { MasukGoogleButton } from '../features/auth/MasukGoogleButton';
 import { clearPending, peekPending, setPending } from '../features/auth/pending';
 import { useAuth } from '../features/auth/useAuth';
+import { CartAside } from '../features/cart/CartAside';
 import { CartBar } from '../features/cart/CartBar';
 import { CartProvider } from '../features/cart/CartProvider';
 import { CartSheet } from '../features/cart/CartSheet';
 import { useCart } from '../features/cart/useCart';
 import { useMenu } from '../features/menu/hooks';
+import { MejaHero } from '../features/menu/MejaHero';
 import { MenuBoard } from '../features/menu/MenuBoard';
 import { useProfil } from '../features/profil/hooks';
 import { ProfilDialog } from '../features/profil/ProfilDialog';
@@ -21,6 +23,21 @@ import { errorCode, toUserMessage } from '../lib/errors';
 import { parseNomorMeja } from '../lib/meja';
 import { simpanMejaTerakhir } from '../lib/mejaTerakhir';
 import { MejaTidakDitemukan } from './MejaTidakDitemukan';
+
+const QUERY_DESKTOP = '(min-width: 1024px)';
+
+/** true saat lebar layar lg+ (kolom "Pesanan kamu" tampil, bar keranjang dan sheet tidak dipakai). */
+function useDesktop(): boolean {
+  return useSyncExternalStore(
+    (onChange) => {
+      const mq = window.matchMedia(QUERY_DESKTOP);
+      mq.addEventListener('change', onChange);
+      return () => mq.removeEventListener('change', onChange);
+    },
+    () => window.matchMedia(QUERY_DESKTOP).matches,
+    () => false,
+  );
+}
 
 /** `/meja/:nomor` Menu + keranjang (PRD 16.3). */
 export default function MejaPage() {
@@ -41,6 +58,7 @@ function MejaView({ nomor }: { nomor: number }) {
   const { state, dispatch } = useCart();
   const kirim = useKirimPesanan(nomor);
   const navigate = useNavigate();
+  const desktop = useDesktop();
 
   // Kembali dari login Google dengan aksi "kirim" tertunda: buka lagi sheet keranjang.
   const [sheetOpen, setSheetOpen] = useState(() => peekPending(nomor) === 'kirim');
@@ -174,35 +192,22 @@ function MejaView({ nomor }: { nomor: number }) {
         onUbahProfil={() => setUbahProfil(true)}
       />
 
-      <section aria-labelledby="judul-meja" className="animate-muncul pt-8">
-        <div className="flex items-end justify-between gap-4">
-          <h1 id="judul-meja" className="flex flex-col">
-            <span className="text-body-s text-ampas">Meja</span>
-            <span className="font-display text-display-xl">{nomor}</span>
-          </h1>
-          <span aria-hidden="true" className="mr-1 flex flex-col items-center text-tubruk">
-            <Uap size={26} strokeWidth={1.25} className="-mb-2 text-ampas" />
-            <CangkirTubruk size={60} strokeWidth={1.25} />
-          </span>
+      <main className={kontainerClass}>
+        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_23.75rem] lg:items-start lg:gap-12 xl:grid-cols-[minmax(0,1fr)_26.25rem] xl:gap-16">
+          <div className="min-w-0">
+            <MejaHero nomor={nomor} billDiminta={billDiminta} />
+            <MenuBoard terkunci={billDiminta} />
+          </div>
+          <CartAside nomorMeja={nomor} habisIds={habisIds} aksi={aksi} />
         </div>
-        <p className="mt-4 text-body-l">Pesan dari sini, bayar kalau sudah selesai.</p>
-        {billDiminta ? (
-          <InlineMessage tone="info" className="mt-6">
-            Bill sudah diminta. Tambah pesanan lewat kasir.
-          </InlineMessage>
-        ) : (
-          <LangkahPesan className="mt-6" />
-        )}
-      </section>
+      </main>
 
-      <div className="mt-8">
-        <MenuBoard terkunci={billDiminta} />
-      </div>
+      <CustomerFooter />
 
       <CartBar onBuka={bukaSheet} />
 
       <CartSheet
-        open={sheetOpen}
+        open={sheetOpen && !desktop}
         onClose={() => setSheetOpen(false)}
         habisIds={habisIds}
         aksi={aksi}
@@ -219,8 +224,8 @@ function MejaView({ nomor }: { nomor: number }) {
           email={user.email}
           awal={profil}
           onSaved={() => {
-            // Lanjutkan kirim pesanan yang tertunda (PRD 16.3).
-            if (lengkapiOpen && sheetOpen && state.items.length > 0) kirimSekarang();
+            // Lanjutkan kirim pesanan yang tertunda (PRD 16.3). Di desktop keranjang selalu terlihat.
+            if (lengkapiOpen && (sheetOpen || desktop) && state.items.length > 0) kirimSekarang();
           }}
         />
       ) : null}

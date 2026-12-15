@@ -21,14 +21,14 @@ export function PerluDitagih({ meja, now }: { meja: StatusMejaRow[]; now: Date }
   }
 
   return (
-    <ul className="flex flex-col gap-2">
+    <ul className="flex flex-col gap-3">
       {daftar.map((m, i) => (
         <li key={m.nomor} className="animate-muncul" style={{ animationDelay: `${i * 60}ms` }}>
           <Link
             to={`/admin/meja/${m.nomor}`}
-            className="group flex items-center gap-4 rounded-ui border border-lampu/60 bg-lampu/10 px-4 py-3 transition-colors hover:bg-lampu/25"
+            className="group flex min-h-16 items-center gap-4 rounded-ui border border-lampu/70 bg-lampu/10 px-4 py-3 transition-colors hover:bg-lampu/25"
           >
-            <span className="grid size-11 shrink-0 animate-denyut place-items-center rounded-full bg-lampu font-display text-[1.25rem] tabular-nums">
+            <span className="grid size-12 shrink-0 animate-denyut place-items-center rounded-full bg-lampu font-display text-[1.35rem] text-tubruk tabular-nums">
               {m.nomor}
             </span>
             <span className="min-w-0 flex-1">

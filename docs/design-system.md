@@ -2,6 +2,10 @@
 
 > Salinan PRD bagian 15 (dibuat di M1). Sumber kebenaran untuk semua komponen.
 > Implementasi token: `src/styles/index.css` (`@theme`). Katalog visual: `npm run dev` lalu buka `/dev/ui`.
+>
+> **Berlaku sejak 15 Des 2026:** bagian paling bawah, "Rombak premium", menggantikan aturan di atas yang bertentangan
+> (warna, font display, radius, shadow, lebar konten, label kapital, penomoran section, latar krem). Aturan
+> tanpa gambar AI, tanpa foto stok, dan tanpa emoji tetap berlaku.
 
 Referensi metode: skill frontend-design (token dulu, satu elemen berani, sisanya tenang) dan pola "satu file design system sebagai sumber kebenaran". Di M1, bagian ini disalin ke `docs/design-system.md` dan semua komponen wajib mengikutinya.
 
@@ -186,3 +190,61 @@ Konteks: tugas kuliah yang hanya didemokan ke dosen, jadi kesan hidup dan intera
 | Gerak         | Library `motion` untuk presence, layout, dan gestur; keyframe CSS untuk loop dekoratif (`melayang`, `denyut`, `pop`, `muncul`, `naik`, `tumbuh`). Semua mengikuti `prefers-reduced-motion`.                                                                                                                                             |
 
 Token tambahan di `src/styles/index.css`: `--animate-melayang`, `--animate-pop`, `--animate-denyut`, `--animate-muncul`, `--animate-naik`, `--animate-tumbuh`, dan utilitas `latar-kopi`.
+
+## Rombak premium (15 Des 2026, permintaan pemilik)
+
+Pemilik menilai tampilan masih seperti aplikasi HP yang direntang dan dasbor kasir "cuma bulat-bulat seperti
+kalender". Frontend dirombak menjadi **kafe specialty premium**: ruang lega, tipografi editorial, gerak yang punya
+tujuan, dan banyak ilustrasi SVG tulis tangan. Responsif penuh: HP 375 px tetap rapi, desktop memakai lebar layar.
+
+### Token baru dan yang berubah (`src/styles/index.css`)
+
+| Token                                            | Nilai                                        | Pemakaian                                                           |
+| ------------------------------------------------ | -------------------------------------------- | ------------------------------------------------------------------- |
+| `kertas`                                         | `#FAF5EC`                                    | Latar halaman (body)                                                |
+| `putih`                                          | `#FFFDF8`                                    | Kartu dan panel                                                     |
+| `tegel`, `garis`, `batas`                        | `#F5EEE3`, `#E7DCCB`, `#9A8873`              | Latar sekunder, garis, batas input (versi hangat)                   |
+| `tubruk`, `ampas`                                | `#1F1511`, `#6E5F51`                         | Tinta espresso, teks sekunder; tombol primer kini `tubruk`          |
+| `sangrai`, `krema`, `susu`, `malam`              | `#3B2419`, `#C99A6B`, `#EFE4D3`, `#140D0A`   | Cokelat sangrai, aksen krema, teks terang, section gelap            |
+| `blirik`                                         | `#355C45`                                    | Hijau daun kopi: status terisi, sukses, aksen hemat                 |
+| `lampu`, `kaleng`                                | `#D6A243`, `#A8402F`                         | Kuningan (minta bill), error                                        |
+| `font-display`                                   | Fraunces Variable (sumbu opsz, SOFT, italic) | Judul; satu kata italic sebagai aksen boleh                         |
+| `text-hero`, `text-display-xl/l`, `text-label`   | `clamp()` responsif                          | Judul besar landing; `label-kecil` untuk label kapital renggang     |
+| `rounded-ui` / `rounded-kartu` / `rounded-besar` | 10 / 20 / 32 px                              | Kontrol, kartu, section dan sheet                                   |
+| `shadow-lembut`, `shadow-angkat`                 | bayangan hangat tipis                        | Kartu, panel, dialog                                                |
+| `max-w-baca`, `max-w-admin`, `max-w-situs`       | 680 / 1280 / 1320 px                         | Teks panjang, admin, situs pelanggan                                |
+| `ease-premium`                                   | `cubic-bezier(0.22, 1, 0.36, 1)`             | Semua transisi                                                      |
+| `animate-marquee`, `animate-uap-loop`            | loop CSS                                     | Teks berjalan, uap cangkir                                          |
+| `butiran`                                        | utilitas                                     | Tekstur butiran SVG (feTurbulence), hanya 1–2 permukaan per halaman |
+
+### Bahasa desain
+
+- Grid editorial asimetris, label section bernomor ("01 / Proses") di kolom sempit, isi bergeser ke kanan.
+- Ritme section terang dan gelap (`kertas`, `malam`, `tubruk`, `blirik`), jarak antar section besar.
+- Gerak: muncul sekali saat di-scroll, satu cerita scroll yang menempel (proses biji ke cangkir), marquee, parallax
+  ilustrasi, angka berhitung sekali. Semua mengikuti `prefers-reduced-motion`; animasi memakai `m` (LazyMotion strict).
+- Dihindari: gradien ungu, glassmorphism di mana-mana, hero tengah + tiga kartu identik, emoji, kalimat promosi kosong.
+
+### Halaman
+
+| Halaman                | Sekarang                                                                                                                                                                                                                                                                                           |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/` landing            | `src/features/landing/`: header lengket, hero dengan kotak pesan (nomor meja) di atas lipatan, marquee asal biji, kenapa RE:coffee, manfaat kopi (klaim moderat, batas 400 mg kafein dari FDA), proses biji ke cangkir, menu dari database, 8 fakta kopi, angka berhitung, cara pesan, CTA, footer |
+| `/meja/:nomor`         | Desktop dua kolom: hero meja + menu kartu (kiri) dan panel "Pesanan kamu" menempel (kanan). HP: satu kolom, bar keranjang espresso + sheet. Isi keranjang dipakai bersama (`CartIsi`)                                                                                                              |
+| `/meja/:nomor/tagihan` | Gaya struk: kertas, garis putus-putus, total serif; desktop dua kolom (struk, ringkasan + pembayaran)                                                                                                                                                                                              |
+| `/admin`               | Sidebar espresso di desktop, bar atas di HP; kartu statistik; **lantai kafe isometrik live** (`src/features/admin-meja/denah/`) sebagai pusat dasbor                                                                                                                                               |
+| `/admin/masuk`         | Dua kolom di desktop: panel `malam` bertekstur dan kartu login                                                                                                                                                                                                                                     |
+
+### Lantai kafe isometrik (`DenahKafe`)
+
+Satu SVG isometrik tulis tangan: lantai kayu, dua dinding berjendela, pintu, bar dengan barista dan mesin espresso,
+papan menu, sofa, tanaman, lampu gantung. 28 meja (meja jendela 1–5, bundar 6–12 dan 28, persegi 13–21, meja panjang
+22–25, lounge 26–27), digambar dari belakang ke depan.
+
+- **Kosong:** kursi dirapikan, tidak ada orang.
+- **Terisi:** kursi bergeser, orang duduk muncul, cangkir beruap, chip total berjalan, baki + angka bila ada pesanan belum diantar.
+- **Minta bill:** cincin kuningan berdenyut di lantai, lonceng melayang, chip "Minta bill" + QRIS/Kasir.
+- Hover/fokus mengangkat meja dan menampilkan kartu info (total, lama duduk, pesanan belum diantar). Meja terisi adalah
+  link ke detail meja; status juga ditulis sebagai teks (tidak hanya warna). Tombol "Denah 3D / Daftar"; di bawah
+  640 px default ke tampilan Daftar.
+- Data contoh tanpa login: `/dev/ui`, bagian "Denah kafe (data contoh)".

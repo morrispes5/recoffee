@@ -33,15 +33,15 @@ export function Dialog({
       aria-labelledby={titleId}
       aria-describedby={description ? descId : undefined}
       className={cn(
-        'm-auto w-[calc(100%-2.5rem)] max-w-md rounded-ui border border-garis bg-putih p-0 text-tubruk',
+        'm-auto w-[calc(100%-2.5rem)] max-w-md rounded-kartu border border-garis bg-putih p-0 text-tubruk shadow-angkat',
         'translate-y-2 opacity-0 transition-[opacity,translate,overlay,display] transition-discrete duration-200',
         'open:translate-y-0 open:opacity-100 starting:open:translate-y-2 starting:open:opacity-0',
-        'backdrop:bg-tubruk/40',
+        'backdrop:bg-malam/55 backdrop:backdrop-blur-[2px]',
         className,
       )}
     >
       <div className="flex flex-col gap-4 p-6">
-        <h2 id={titleId} className="text-body-l font-semibold">
+        <h2 id={titleId} className="font-display text-display-m tracking-tight">
           {title}
         </h2>
         {description ? (

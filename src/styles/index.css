@@ -5,50 +5,79 @@
  * Palet, radius, dan shadow bawaan Tailwind dimatikan agar hanya token di bawah yang bisa dipakai.
  */
 @theme {
-  /* 15.2 Warna */
+  /*
+   * Rombak premium (15 Des 2026, permintaan pemilik): palet espresso, krema, dan kuningan.
+   * Nama token lama tetap dipakai agar semua komponen ikut berubah; nilainya diganti.
+   */
   --color-*: initial;
-  --color-putih: #ffffff;
-  --color-tegel: #f4f4f2;
-  --color-garis: #e4e2de;
-  --color-batas: #8f8379;
-  --color-tubruk: #2b201b;
-  --color-ampas: #76695f;
-  --color-blirik: #2f6b57;
-  --color-lampu: #f0b840;
-  --color-kaleng: #b23a2e;
+  --color-putih: #fffdf8; /* putih hangat, kertas menu */
+  --color-tegel: #f5eee3; /* krem lantai kafe */
+  --color-garis: #e7dccb;
+  --color-batas: #9a8873;
+  --color-tubruk: #1f1511; /* espresso, teks utama */
+  --color-ampas: #6e5f51;
+  --color-blirik: #355c45; /* hijau daun kopi, aksen utama dan status terisi */
+  --color-lampu: #d6a243; /* kuningan, status minta bill */
+  --color-kaleng: #a8402f;
+  /* Token baru */
+  --color-malam: #140d0a; /* latar gelap section premium */
+  --color-sangrai: #3b2419; /* cokelat biji sangrai sedang */
+  --color-krema: #c99a6b; /* krema espresso, aksen hangat */
+  --color-susu: #efe4d3; /* teks terang di atas latar gelap */
+  --color-kertas: #faf5ec; /* latar halaman pelanggan dan landing */
+  --color-transparent: transparent;
+  --color-current: currentColor;
 
-  /* 15.3 Tipografi */
+  /* Tipografi: display Fraunces (serif lembut ber-opsz), isi Plus Jakarta Sans */
   --font-*: initial;
-  --font-display: 'Gloock', 'Times New Roman', serif;
+  --font-display: 'Fraunces Variable', 'Gloock', 'Times New Roman', serif;
   --font-sans: 'Plus Jakarta Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --text-*: initial;
-  --text-display-xl: 4rem;
+  --text-hero: clamp(3rem, 7.2vw + 0.5rem, 8rem);
+  --text-hero--line-height: 0.95;
+  --text-hero--letter-spacing: -0.03em;
+  --text-display-xl: clamp(2.75rem, 4.5vw + 0.5rem, 4.5rem);
   --text-display-xl--line-height: 1;
-  --text-display-l: 2.5rem;
-  --text-display-l--line-height: 1.1;
+  --text-display-xl--letter-spacing: -0.02em;
+  --text-display-l: clamp(2rem, 2.6vw + 0.75rem, 3rem);
+  --text-display-l--line-height: 1.08;
+  --text-display-l--letter-spacing: -0.015em;
   --text-display-m: 1.75rem;
   --text-display-m--line-height: 1.2;
   --text-body-l: 1.125rem;
-  --text-body-l--line-height: 1.5;
+  --text-body-l--line-height: 1.6;
   --text-body: 1rem;
-  --text-body--line-height: 1.55;
+  --text-body--line-height: 1.6;
   --text-body-s: 0.875rem;
   --text-body-s--line-height: 1.5;
+  --text-label: 0.75rem;
+  --text-label--line-height: 1.3;
+  --text-label--letter-spacing: 0.14em;
 
-  /* 15.4 Bentuk: hanya 6px (ui) dan penuh (meja, badge) */
+  /* Bentuk: radius kecil untuk kontrol, besar untuk kartu dan section */
   --radius-*: initial;
-  --radius-ui: 6px;
+  --radius-ui: 10px;
+  --radius-kartu: 20px;
+  --radius-besar: 32px;
   --radius-full: 9999px;
 
-  /* 15.2: tidak ada shadow */
+  /* Bayangan hangat dan tipis (sebelumnya tidak ada shadow) */
   --shadow-*: initial;
+  --shadow-lembut: 0 1px 2px rgb(31 21 17 / 0.05), 0 8px 24px -12px rgb(31 21 17 / 0.18);
+  --shadow-angkat: 0 2px 4px rgb(31 21 17 / 0.06), 0 24px 48px -20px rgb(31 21 17 / 0.35);
   --inset-shadow-*: initial;
   --drop-shadow-*: initial;
+  --drop-shadow-lembut: 0 10px 18px rgb(31 21 17 / 0.22);
 
-  /* 15.4 Lebar konten */
+  /* Lebar konten */
   --container-pelanggan: 480px;
-  --container-admin: 1120px;
+  --container-baca: 680px;
+  --container-admin: 1280px;
+  --container-situs: 1320px;
+
+  /* Easing khas: keluar pelan, terasa mahal */
+  --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* 15.9 Motion: satu momen, uap naik dan memudar */
   --animate-uap: uap 600ms ease-out forwards;
@@ -74,6 +103,32 @@
   --animate-denyut: denyut 1.8s ease-out infinite;
   --animate-tumbuh: tumbuh 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-melayang: melayang 5s ease-in-out infinite;
+  --animate-marquee: marquee var(--durasi-marquee, 40s) linear infinite;
+  --animate-uap-loop: uap-loop 3.2s ease-in-out infinite;
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  /* Uap naik, melebar, dan memudar berulang (cangkir hero, meja terisi di denah). */
+  @keyframes uap-loop {
+    0% {
+      opacity: 0;
+      transform: translateY(6px) scaleX(0.9);
+    }
+    30% {
+      opacity: 0.8;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-18px) scaleX(1.15);
+    }
+  }
 
   @keyframes melayang {
     0%,
@@ -158,6 +213,36 @@
   }
 }
 
+/*
+ * Tekstur butiran halus (SVG feTurbulence di data URI) supaya permukaan tidak terasa datar digital.
+ * Pakai di section: `butiran`. Kekuatan lewat `--opasitas-butiran`.
+ */
+@utility butiran {
+  position: relative;
+  isolation: isolate;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: inherit;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.12 0 0 0 0 0.08 0 0 0 0 0.06 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: var(--opasitas-butiran, 0.08);
+    mix-blend-mode: multiply;
+  }
+}
+
+/* Label kecil berhuruf kapital renggang, gaya menu kafe premium. */
+@utility label-kecil {
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  letter-spacing: var(--text-label--letter-spacing);
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
@@ -171,12 +256,18 @@
   }
 
   body {
-    background-color: var(--color-putih);
+    background-color: var(--color-kertas);
     color: var(--color-tubruk);
     font-family: var(--font-sans);
     font-size: var(--text-body);
     line-height: var(--text-body--line-height);
     -webkit-font-smoothing: antialiased;
+    font-optical-sizing: auto;
+  }
+
+  /* Judul display memakai sumbu opsz dan SOFT Fraunces agar terasa hangat. */
+  .font-display {
+    font-variation-settings: 'SOFT' 50;
   }
 
   :focus-visible {

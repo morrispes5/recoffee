@@ -1,7 +1,7 @@
 import { m } from 'motion/react';
 import { useEffect, useMemo, useState } from 'react';
 import { IkonKategori } from '../../components/brand/icons';
-import { Button, InlineMessage, Skeleton } from '../../components/ui';
+import { Button, InlineMessage } from '../../components/ui';
 import { cn } from '../../lib/cn';
 import { toUserMessage } from '../../lib/errors';
 import { LABEL_KATEGORI } from '../../types/domain';
@@ -10,7 +10,7 @@ import { URUTAN_KATEGORI } from './api';
 import { useMenu } from './hooks';
 import { MenuRow } from './MenuRow';
 
-/** Papan menu per kategori (FR-02, FR-03, PRD 15.5). */
+/** Papan menu per kategori (FR-02, FR-03, PRD 15.5): tab menempel, bagian per kategori, kartu menu. */
 export function MenuBoard({ terkunci = false }: { terkunci?: boolean }) {
   const menuQ = useMenu();
   const { dispatch, qtyOf } = useCart();
@@ -25,7 +25,7 @@ export function MenuBoard({ terkunci = false }: { terkunci?: boolean }) {
     [menuQ.data],
   );
 
-  // Scroll-spy: chip kategori mengikuti bagian yang sedang dibaca.
+  // Scroll-spy: tab kategori mengikuti bagian yang sedang dibaca.
   useEffect(() => {
     const elemen = kelompok
       .map((k) => document.getElementById(`kategori-${k.kategori}`))
@@ -43,7 +43,7 @@ export function MenuBoard({ terkunci = false }: { terkunci?: boolean }) {
     return () => pengamat.disconnect();
   }, [kelompok]);
 
-  // Chip aktif selalu terlihat di barisnya.
+  // Tab aktif selalu terlihat di barisnya.
   useEffect(() => {
     if (!aktif) return;
     document
@@ -53,9 +53,26 @@ export function MenuBoard({ terkunci = false }: { terkunci?: boolean }) {
 
   if (menuQ.isPending) {
     return (
-      <div className="flex flex-col gap-10 pt-4" aria-busy="true">
-        <Skeleton lines={5} label="Memuat menu" />
-        <Skeleton lines={4} label="Memuat menu" />
+      <div
+        role="status"
+        aria-label="Memuat menu"
+        aria-busy="true"
+        className="mt-10 grid gap-3 sm:grid-cols-2"
+      >
+        {Array.from({ length: 6 }, (_, i) => (
+          <div
+            key={i}
+            aria-hidden="true"
+            className="flex h-32 gap-4 rounded-kartu border border-garis bg-putih p-4 motion-safe:animate-pulse"
+          >
+            <span className="size-[72px] shrink-0 rounded-ui bg-tegel" />
+            <span className="flex flex-1 flex-col gap-2.5 pt-1">
+              <span className="h-4 w-3/5 rounded-ui bg-tegel" />
+              <span className="h-3 w-4/5 rounded-ui bg-tegel" />
+              <span className="h-3 w-2/5 rounded-ui bg-tegel" />
+            </span>
+          </div>
+        ))}
       </div>
     );
   }
@@ -64,6 +81,7 @@ export function MenuBoard({ terkunci = false }: { terkunci?: boolean }) {
     return (
       <InlineMessage
         tone="error"
+        className="mt-10"
         action={
           <Button variant="ghost" onClick={() => void menuQ.refetch()} className="-my-2">
             Coba lagi
@@ -77,10 +95,10 @@ export function MenuBoard({ terkunci = false }: { terkunci?: boolean }) {
 
   return (
     <>
-      {/* Lompat ke kategori; menempel di bawah header, penanda aktif bergeser mengikuti scroll. */}
+      {/* Lompat ke kategori; menempel di bawah header, pil aktif bergeser mengikuti scroll. */}
       <nav
         aria-label="Kategori menu"
-        className="sticky top-14 z-10 -mx-5 border-b border-garis bg-putih px-5 py-2"
+        className="sticky top-16 z-10 mt-8 -mx-5 border-b border-garis bg-kertas px-5 py-2.5 sm:-mx-8 sm:px-8 lg:mx-0 lg:px-0"
       >
         <ul className="-mx-1 flex gap-2 overflow-x-auto px-1 py-0.5 [scrollbar-width:none]">
           {kelompok.map(({ kategori }) => {
@@ -92,17 +110,17 @@ export function MenuBoard({ terkunci = false }: { terkunci?: boolean }) {
                   href={`#kategori-${kategori}`}
                   aria-current={dipilih ? 'true' : undefined}
                   className={cn(
-                    'relative inline-flex min-h-11 items-center rounded-ui border px-3 text-body-s font-semibold transition-colors duration-200',
+                    'relative inline-flex min-h-11 items-center rounded-full border px-4 text-body-s font-semibold transition-colors duration-200',
                     dipilih
-                      ? 'border-blirik text-putih'
-                      : 'border-garis text-tubruk hover:border-tubruk',
+                      ? 'border-tubruk text-susu'
+                      : 'border-garis bg-putih text-tubruk hover:border-tubruk',
                   )}
                 >
                   {dipilih ? (
                     <m.span
                       layoutId="chip-kategori"
                       aria-hidden="true"
-                      className="absolute inset-0 rounded-ui bg-blirik"
+                      className="absolute inset-0 rounded-full bg-tubruk"
                       transition={{ type: 'spring', stiffness: 500, damping: 36 }}
                     />
                   ) : null}
@@ -110,7 +128,7 @@ export function MenuBoard({ terkunci = false }: { terkunci?: boolean }) {
                     <IkonKategori
                       kategori={kategori}
                       size={20}
-                      className={dipilih ? 'text-putih' : 'text-blirik'}
+                      className={dipilih ? 'text-krema' : 'text-blirik'}
                     />
                     {LABEL_KATEGORI[kategori]}
                   </span>
@@ -121,7 +139,7 @@ export function MenuBoard({ terkunci = false }: { terkunci?: boolean }) {
         </ul>
       </nav>
 
-      <div className="mt-8 flex flex-col gap-14">
+      <div className="mt-10 flex flex-col gap-14">
         {kelompok.map(({ kategori, daftar }, urutan) => {
           const judulId = `judul-kategori-${kategori}`;
           return (
@@ -129,18 +147,24 @@ export function MenuBoard({ terkunci = false }: { terkunci?: boolean }) {
               key={kategori}
               id={`kategori-${kategori}`}
               aria-labelledby={judulId}
-              className="animate-muncul scroll-mt-32 border-t-2 border-tubruk pt-5"
+              className="animate-muncul scroll-mt-40"
               style={{ animationDelay: `${120 + urutan * 90}ms` }}
             >
-              <h2 id={judulId} className="flex items-end gap-3">
-                <span className="font-display text-display-m">{LABEL_KATEGORI[kategori]}</span>
+              <h2 id={judulId} className="flex items-end gap-4 border-b border-tubruk pb-3">
                 <span
                   aria-hidden="true"
-                  className="mb-2.5 flex-1 border-b border-dotted border-ampas/60"
-                />
-                <IkonKategori kategori={kategori} size={32} className="text-blirik" />
+                  className="font-display text-body-l text-krema italic tabular-nums"
+                >
+                  {String(urutan + 1).padStart(2, '0')}
+                </span>
+                <span className="flex-1 font-display text-display-l tracking-tight">
+                  {LABEL_KATEGORI[kategori]}
+                </span>
+                <span className="mb-1 text-body-s text-ampas tabular-nums">
+                  {daftar.length} menu
+                </span>
               </h2>
-              <ul className="mt-2 divide-y divide-garis">
+              <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
                 {daftar.map((menu) => (
                   <MenuRow
                     key={menu.id}
@@ -153,6 +177,7 @@ export function MenuBoard({ terkunci = false }: { terkunci?: boolean }) {
                         item: { menuId: menu.id, nama: menu.nama, hargaTampil: menu.harga },
                       })
                     }
+                    onKurang={() => dispatch({ type: 'kurangi', menuId: menu.id })}
                   />
                 ))}
               </ul>
